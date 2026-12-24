@@ -1161,7 +1161,9 @@
         <button class="nav-btn" data-tab="tabItemAnalysis" onclick="switchTeacherTab('tabItemAnalysis')">
           <i class="fa-solid fa-magnifying-glass-chart"></i> Analisis Butir Soal
         </button>
-        <button class="nav-btn" data-tab="tabMonitoring" onclick="switchTeacherTab('tabMonitoring')">
+        <button class="nav-btn" onclick="bukaKoreksi()"><i class="fa-solid fa-pen-to-square"></i> Koreksi Essay</button>
+<button class="nav-btn" onclick="bukaNaskah()"><i class="fa-solid fa-print"></i> Cetak Naskah &amp; Kunci</button>
+<button class="nav-btn" data-tab="tabMonitoring" onclick="switchTeacherTab('tabMonitoring')">
           <i class="fa-solid fa-shield-halved"></i> Monitoring & Reset Login
         </button>
         <button class="nav-btn" data-tab="tabPrintAdmin" onclick="switchTeacherTab('tabPrintAdmin')">
@@ -2036,6 +2038,7 @@
 
         <!-- ==================== TAB 13: MONITORING, KECURANGAN & RESET LOGIN ==================== -->
         <section id="tabMonitoring" class="teacher-tab hidden">
+<button id="fgBtn" class="btn btn-primary" style="margin-bottom:12px"><i class="fa-solid fa-clock"></i> Tambah Waktu Siswa</button>
           <div class="page-header">
             <div class="page-title">
               <h1>Monitoring Ujian, Token & Reset Login</h1>
@@ -2626,8 +2629,8 @@
 
     /* ================= KONFIGURASI SUPABASE (WAJIB DIISI SEBELUM UPLOAD KE GITHUB) ================= */
     const SUPABASE_CONFIG = {
-      url: 'https://sxnqnfgjoirigjkcfjng.supabase.co',      // Ganti dengan Project URL Supabase Anda
-      anonKey: 'sb_publishable_Dnt__-qDiPCk4cvJV54-Pw_z1O2hAJX',       // Ganti dengan anon public key Supabase Anda
+      url: 'https://PROYEK_ANDA.supabase.co',      // Ganti dengan Project URL Supabase Anda
+      anonKey: 'GANTI_ANON_PUBLIC_KEY_ANDA',       // Ganti dengan anon public key Supabase Anda
       bucket: 'cbt-assets'
     };
 
@@ -9241,10 +9244,9 @@
     <span class="v60-theme-dot" data-theme="amber" style="background:#d97706;" onclick="setThemeColor('amber')" title="Tema Oranye Amber"></span>
     <span class="v60-theme-dot" data-theme="teal" style="background:#0d9488;" onclick="setThemeColor('teal')" title="Tema Teal"></span>
   </div>
-<button id="fgBtn" hidden style="position:fixed;right:16px;bottom:90px;z-index:9000;padding:12px 16px;border:0;border-radius:99px;background:#2563eb;color:#fff;font-weight:700">Pantau+ &amp; Remedial</button>
 <dialog id="fgDlg" style="width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding:18px;background:#fff;color:#111">
   <p><select id="fgExam" style="max-width:100%;padding:8px"></select> <button data-a="load">Muat ulang</button> <button data-a="close">Tutup</button></p>
-  <p><label><input type="checkbox" id="fgAll"> Pilih semua</label> · <input id="fgMin" type="number" value="10" min="1" max="120" style="width:64px"> menit <button data-a="addTime">+ Waktu</button> <button data-a="reset">Reset terpilih</button></p>
+  <p><label><input type="checkbox" id="fgAll"> Pilih semua</label> · <input id="fgMin" type="number" value="10" min="1" max="120" style="width:64px"> menit <button data-a="addTime">+ Waktu</button></p>
   <div id="fgList"></div>
 </dialog>
 <script>
@@ -9266,11 +9268,7 @@
     if (!$('fgExam').value) { $('fgList').textContent = 'Belum ada ujian.'; return; }
     const d = await rpc('data');
     const rows = d.peserta.map(p => `<label style="display:block;padding:5px 0"><input type="checkbox" value="${esc(p.id)}"> ${esc(p.nama)} (${esc(p.kelas)}) · ${p.status === 'SUBMITTED' ? 'Nilai ' + esc(p.nilai) : 'Mengerjakan'}</label>`).join('');
-    const best = {};
-    d.peserta.filter(p => p.nilai != null).forEach(p => { const k = p.kelas + ' · ' + p.nama; best[k] = Math.max(best[k] ?? 0, p.nilai); });
-    const rem = Object.entries(best).filter(([, n]) => n < d.kkm).map(([k, n]) => `<li>${esc(k)}: ${n}</li>`).join('');
-    const item = d.butir.map(b => `<li>No. ${b.no} (${b.salah} belum tepat): ${esc(String(b.teks || '').replace(/<[^>]*>/g, ' ').slice(0, 90))}</li>`).join('');
-    $('fgList').innerHTML = (rows || 'Belum ada peserta.') + `<h4>Remedial (KKM ${esc(d.kkm)})</h4><ul>${rem || '<li>Tidak ada</li>'}</ul><h4>Butir paling sering salah</h4><ul>${item || '<li>Belum ada data</li>'}</ul>`;
+    $('fgList').innerHTML = rows || 'Belum ada peserta.';
   }
   $('fgBtn').onclick = () => run(async () => {
     $('fgDlg').showModal();
@@ -9285,15 +9283,96 @@
     const a = e.target.dataset.a;
     if (a === 'close') return $('fgDlg').close();
     if (a === 'load') return run(load);
-    if (a !== 'addTime' && a !== 'reset') return;
+    if (a !== 'addTime') return;
     const ids = [...$('fgList').querySelectorAll('input:checked')].map(i => i.value);
     if (!ids.length) return alert('Pilih siswa dulu.');
-    if (a === 'reset' && !confirm(`Hapus jawaban dan nilai ${ids.length} percobaan? Tidak bisa dibatalkan.`)) return;
     run(async () => { const r = await rpc(a, { p_ids: ids, p_min: +$('fgMin').value || 0 }); alert(r.count + ' data diproses.'); await load(); });
   };
-  setInterval(() => { $('fgBtn').hidden = !(STATE.token && ['GURU', 'ADMIN'].includes(STATE.session?.Role)); }, 1000);
 })();
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.warn);</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap');
+h1,h2,h3,.card-title{font-family:Poppins,Inter,sans-serif}
+.card{border-radius:18px;box-shadow:0 8px 28px rgba(15,23,42,.07)}
+.btn{border-radius:999px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(59,130,246,.25)}
+.btn-primary{background:linear-gradient(90deg,var(--primary),#8b5cf6);border:0}
+.form-control{border-radius:12px}
+#toastContainer .toast{border:0;border-radius:16px;padding:14px 16px;color:#fff;background:linear-gradient(120deg,#2563eb,#7c3aed);box-shadow:0 14px 34px rgba(15,23,42,.28);position:relative;overflow:hidden;animation:tIn .4s cubic-bezier(.2,1.4,.4,1)}
+#toastContainer .toast.success{background:linear-gradient(120deg,#047857,#0f766e)}
+#toastContainer .toast.error{background:linear-gradient(120deg,#be123c,#db2777)}
+#toastContainer .toast.warning{background:linear-gradient(120deg,#b45309,#c2410c)}
+#toastContainer .toast *{color:#fff}
+#toastContainer .toast::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:rgba(255,255,255,.55);animation:tBar 3.5s linear forwards}
+@keyframes tIn{from{opacity:0;transform:translateX(40px) scale(.9)}}
+@keyframes tBar{to{width:0}}
+#nkDlg{width:min(880px,96vw);max-height:92vh;border:0;border-radius:18px;padding:16px;background:#fff;color:#111}
+#nkPage{background:#fff;color:#000;font:12pt/1.45 'Times New Roman',serif;padding:8px}
+#nkPage img{max-width:70%;max-height:70mm;border:0;display:block;margin:6px 0}
+#nkPage .s{break-inside:avoid;margin:0 0 10px}
+</style>
+<dialog id="nkDlg">
+  <p><select id="nkBank" style="max-width:100%;padding:8px"></select> <select id="nkMode" style="padding:8px"><option value="">Naskah soal</option><option value="k">Kunci jawaban</option></select>
+  <button class="btn btn-primary" id="nkPrint">Cetak / Simpan PDF</button> <button class="btn" onclick="nkDlg.close()">Tutup</button></p>
+  <div id="nkPage"></div>
+</dialog>
+<script>
+function bukaKoreksi() {
+  switchTeacherTab('tabResults');
+  if (document.getElementById('reportExamSelect').value) openAllEssayAnswersModal();
+  else showToast('Pilih ujian, lalu klik menu Koreksi Essay sekali lagi.', 'info');
+}
+let nkData = [];
+function nkHtml(t) {
+  const d = new DOMParser().parseFromString(String(t ?? '').replace(/\n/g, '<br>'), 'text/html');
+  d.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(e => e.remove());
+  d.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) e.removeAttribute(a.name); }));
+  return d.body.innerHTML;
+}
+const nkImg = u => u ? `<img src="${String(u).replace(/"/g, '&quot;')}">` : '';
+function nkRender() {
+  const list = nkData.filter(q => q.BankID === nkBank.value), kunci = nkMode.value === 'k', b = list[0];
+  if (!b) { nkPage.textContent = 'Belum ada soal.'; return; }
+  const body = list.map((q, i) => {
+    const o = q.Options || [], benar = o.filter(x => String(x.IsCorrect).toUpperCase() === 'TRUE');
+    if (kunci) {
+      const k = q.QuestionType === 'ESSAY' ? 'Dikoreksi guru'
+        : q.QuestionType === 'MENJODOHKAN' ? o.map(x => `${nkHtml(x.OptionText)} → ${nkHtml(x.PairText)}`).join('; ')
+        : q.QuestionType === 'BENAR_SALAH' ? o.map((x, n) => `${n + 1}) ${String(x.IsCorrect).toUpperCase() === 'TRUE' ? 'Benar' : 'Salah'}`).join(', ')
+        : benar.map(x => x.OptionLabel).join(', ');
+      return `<div class="s"><b>${i + 1}.</b> ${k || '-'}</div>`;
+    }
+    let jawab = '';
+    if (q.QuestionType === 'ESSAY') jawab = '<br><br><br>';
+    else if (q.QuestionType === 'MENJODOHKAN') {
+      const kanan = o.map(x => x.PairText).sort();
+      jawab = '<table style="width:100%">' + o.map((x, n) => `<tr><td>${n + 1}. ${nkHtml(x.OptionText)}</td><td>○ ○</td><td>${nkHtml(kanan[n])}</td></tr>`).join('') + '</table>';
+    } else jawab = o.map((x, n) => `<div style="margin-left:18px">${q.QuestionType === 'BENAR_SALAH' ? `${n + 1}) ${nkHtml(x.OptionText)} (B / S)` : `${x.OptionLabel}. ${nkHtml(x.OptionText)}`}${nkImg(x.OptionImageURL)}</div>`).join('');
+    return `<div class="s"><b>${i + 1}.</b> ${nkHtml(q.QuestionText)}${nkImg(q.ImageURL)}${jawab}</div>`;
+  }).join('');
+  nkPage.innerHTML = `<h3 style="text-align:center;margin:0">${kunci ? 'KUNCI JAWABAN' : 'NASKAH SOAL'}<br>${nkHtml(b.BankTitle)}</h3><p style="text-align:center">${nkHtml(b.SubjectName)} · Kelas ${nkHtml(b.ClassLevel)}</p>${kunci ? '' : '<p>Nama: ........................ &nbsp; Kelas: ........ &nbsp; Tanggal: ............</p>'}<hr>${body}`;
+  window.MathJax?.typesetPromise?.([nkPage]);
+  window.renderMathInElement?.(nkPage);
+}
+async function bukaNaskah() {
+  const res = await callBackend('getQuestionsByFilter', [STATE.token, {}], 'Memuat soal...');
+  if (!res?.success) return;
+  nkData = res.questions || [];
+  nkBank.innerHTML = [...new Map(nkData.map(q => [q.BankID, q.BankTitle]))].map(([id, t]) => `<option value="${nkHtml(id)}">${nkHtml(t)}</option>`).join('');
+  nkRender();
+  nkDlg.showModal();
+}
+nkBank.onchange = nkMode.onchange = nkRender;
+nkPrint.onclick = () => {
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  const css = [...document.querySelectorAll('style,link[rel=stylesheet]')].filter(e => /katex|mathjax/i.test(e.href || e.id)).map(e => e.outerHTML).join('');
+  f.contentDocument.write(`<title>Naskah</title>${css}<style>@page{size:A4;margin:15mm}body{font:12pt/1.45 'Times New Roman',serif}img{max-width:70%;max-height:70mm;border:0;display:block;margin:6px 0}.s{break-inside:avoid;margin:0 0 10px}td{padding:3px 8px;vertical-align:top}</style>${nkPage.innerHTML}`);
+  f.contentDocument.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 600);
+};
+</script>
 </body>
 </html>
