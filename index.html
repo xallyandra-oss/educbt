@@ -1151,7 +1151,7 @@
           <i class="fa-solid fa-file-word"></i> Impor Soal Word (.docx)
         </button>
 
-<button class="nav-btn" onclick="bukaNaskah()"><i class="fa-solid fa-print"></i> Cetak Naskah &amp; Kunci</button>
+<button class="nav-btn" data-tab="tabNaskah" onclick="bukaNaskah()"><i class="fa-solid fa-print"></i> Cetak Naskah &amp; Kunci</button>
 
         <div class="nav-section-label">Pelaksanaan & Evaluasi</div>
         <button class="nav-btn" data-tab="tabExams" onclick="switchTeacherTab('tabExams')">
@@ -1686,7 +1686,19 @@
         </section>
 
         <!-- ==================== TAB 9: IMPOR SOAL DARI MICROSOFT WORD (.DOCX) ==================== -->
-        <section id="tabWordImport" class="teacher-tab hidden">
+        <section id="tabNaskah" class="teacher-tab hidden">
+<h2 style="margin-bottom:12px">Cetak Naskah &amp; Kunci</h2>
+  <div class="nkf">
+    <label>Paket Soal<select id="nkBank"></select></label>
+    <label>Dokumen<select id="nkMode"><option value="">Naskah soal</option><option value="k">Kunci jawaban</option></select></label>
+    <label>Nama ujian<input id="nkUjian" value="ASESMEN SUMATIF"></label>
+    <label>Hari, tanggal<input id="nkTgl" placeholder="Senin, 4 Januari 2027"></label>
+    <label>Waktu<input id="nkWaktu" value="90 menit"></label>
+  </div>
+  <p><button class="btn btn-primary" id="nkPrint">Cetak / Simpan PDF</button></p>
+  <iframe id="nkView" title="Pratinjau" style="width:100%;height:80vh;border:1px solid #cbd5e1;background:#fff"></iframe>
+</section>
+<section id="tabWordImport" class="teacher-tab hidden">
           <div class="page-header">
             <div class="page-title">
               <h1>Impor Soal dari Microsoft Word (.docx) Beserta Gambar</h1>
@@ -9313,17 +9325,7 @@ h1,h2,h3,.card-title{font-family:Poppins,Inter,sans-serif}
 #nkDlg{width:min(880px,96vw);max-height:92vh;border:0;border-radius:18px;padding:16px;background:#fff;color:#111}
 .nkf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.nkf label{font-size:12px;font-weight:700}.nkf select,.nkf input{display:block;width:100%;padding:8px;margin-top:3px}
 </style>
-<dialog id="nkDlg">
-  <div class="nkf">
-    <label>Paket Soal<select id="nkBank"></select></label>
-    <label>Dokumen<select id="nkMode"><option value="">Naskah soal</option><option value="k">Kunci jawaban</option></select></label>
-    <label>Nama ujian<input id="nkUjian" value="ASESMEN SUMATIF"></label>
-    <label>Hari, tanggal<input id="nkTgl" placeholder="Senin, 4 Januari 2027"></label>
-    <label>Waktu<input id="nkWaktu" value="90 menit"></label>
-  </div>
-  <p><button class="btn btn-primary" id="nkPrint">Cetak / Simpan PDF</button> <button class="btn" onclick="nkDlg.close()">Tutup</button></p>
-  <iframe id="nkView" title="Pratinjau" style="width:100%;height:55vh;border:1px solid #cbd5e1;background:#fff"></iframe>
-</dialog>
+
 <div id="nkTemp" style="position:absolute;left:-9999px;top:0;width:180mm"></div>
 <script>
 function bukaKoreksi() {
@@ -9338,7 +9340,8 @@ const NK_CSS = `@page{size:A4;margin:15mm 18mm}body{font:12pt/1.4 'Times New Rom
 h3{text-align:center;font-size:12pt;margin:10px 0;text-transform:uppercase}h4{font-size:12pt;margin:12px 0 6px}
 table{border-collapse:collapse;width:100%}td{vertical-align:top;padding:2px 4px}.box td{border:1px solid #000}
 .s{display:flex;gap:6px;margin:0 0 8px;break-inside:avoid;text-align:justify}.s>b{font-weight:400;min-width:24px}.s>div{flex:1}
-.o{display:grid;gap:0 16px}.o.dua{grid-template-columns:1fr 1fr}.o>div{display:flex;gap:6px}img{max-width:70%;max-height:65mm}.s img{display:block;margin:4px 0}
+.o{display:grid;gap:0 16px}.o.dua{grid-template-columns:1fr 1fr}.o>div{display:flex;gap:6px}.s img,.o img{display:block;width:auto;height:auto;max-width:100%;max-height:55mm;margin:6px auto;break-inside:avoid}.o img{max-height:32mm;margin:4px 0}
+.jodoh{display:grid;grid-template-columns:1fr 10px 32mm 10px 1fr;gap:8px 4px;align-items:center;margin-top:6px}.jodoh .k{border:1px solid #000;padding:6px 8px;min-height:9mm;text-align:left;break-inside:avoid}.jodoh img{max-height:25mm;margin:2px auto}
 .ttd td{width:50%;text-align:center;padding-top:18px}`;
 function nkKop() {
   const s = STATE.settings || {};
@@ -9351,32 +9354,30 @@ function nkSoal(q, no) {
   if (t === 'ESSAY') j = '';
   else if (t === 'MENJODOHKAN') {
     const kanan = o.map(x => x.PairText || '').sort();
-    j = '<table class="box"><tr><td><b>Pernyataan</b></td><td><b>Pilihan pasangan</b></td></tr>' + o.map((x, n) => `<tr><td>(${n + 1}) ${formatRichText(x.OptionText)}</td><td>${String.fromCharCode(65 + n)}. ${formatRichText(kanan[n])}</td></tr>`).join('') + '</table>';
+    j = '<div class="jodoh">' + o.map((x, n) => `<div class="k">${n + 1}. ${formatRichText(x.OptionText)}</div><span>●</span><span></span><span>●</span><div class="k">${formatRichText(kanan[n])}</div>`).join('') + '</div>';
   } else if (t === 'BENAR_SALAH') {
     j = '<table class="box"><tr><td><b>Pernyataan</b></td><td><b>B</b></td><td><b>S</b></td></tr>' + o.map(x => `<tr><td>${formatRichText(x.OptionText)}</td><td style="width:28px"></td><td style="width:28px"></td></tr>`).join('') + '</table>';
   } else {
     const dua = o.every(x => String(x.OptionText || '').length < 35 && !x.OptionImageURL);
     // Dua kolom dibaca menurun: A, B, C di kiri
     const urut = dua ? `grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(o.length / 2)},auto)` : '';
-    j = `<div class="o ${dua ? 'dua' : ''}" style="${urut}">` + o.map(x => `<div><span>${x.OptionLabel}.</span><span>${formatRichText(x.OptionText)}${nkImg(x.OptionImageURL)}</span></div>`).join('') + '</div>';
+    j = `<div class="o ${dua ? 'dua' : ''}" style="${urut}">` + o.map(x => `<div><span>${t === 'PGK' ? '☐' : x.OptionLabel + '.'}</span><span>${formatRichText(x.OptionText)}${nkImg(x.OptionImageURL)}</span></div>`).join('') + '</div>';
   }
-  return `<div class="s"><b>${no}.</b><div>${formatRichText(q.QuestionText)}${nkImg(q.ImageURL)}${j}</div></div>`;
+  return `<div class="s" style="${q.ImageURL || t === 'MENJODOHKAN' ? 'break-inside:avoid' : 'break-inside:auto'}"><b>${no}.</b><div>${formatRichText(q.QuestionText)}${nkImg(q.ImageURL)}${j}</div></div>`;
 }
 function nkKunci(q) {
   const o = q.Options || [], ya = x => String(x.IsCorrect).toUpperCase() === 'TRUE';
   if (q.QuestionType === 'ESSAY') return 'Sesuai pedoman penskoran guru';
-  if (q.QuestionType === 'MENJODOHKAN') {
-    const kanan = o.map(x => x.PairText || '').sort();
-    return o.map((x, n) => `(${n + 1}) ${String.fromCharCode(65 + kanan.indexOf(x.PairText || ''))}`).join(', ');
-  }
+  if (q.QuestionType === 'MENJODOHKAN') return o.map((x, n) => `(${n + 1}) → ${formatRichText(x.PairText)}`).join('<br>');
   if (q.QuestionType === 'BENAR_SALAH') return o.map((x, n) => `(${n + 1}) ${ya(x) ? 'B' : 'S'}`).join(', ');
+  if (q.QuestionType === 'PGK') return o.filter(ya).map(x => '☑ ' + formatRichText(x.OptionText) + nkImg(x.OptionImageURL)).join('<br>') || '-';
   return o.filter(ya).map(x => x.OptionLabel).join(', ') || '-';
 }
 async function nkRender() {
   const list = nkData.filter(q => q.BankID === nkBank.value), b = list[0], s = STATE.settings || {}, kunci = nkMode.value === 'k';
   if (!b) { nkTemp.textContent = 'Belum ada soal pada paket ini.'; }
   else {
-    const jenis = [['PG', 'PILIHAN GANDA', 'Pilihlah satu jawaban yang paling tepat.'], ['PGK', 'PILIHAN GANDA KOMPLEKS', 'Pilihlah semua jawaban yang benar.'], ['BENAR_SALAH', 'BENAR ATAU SALAH', 'Berilah tanda centang (✓) pada kolom B atau S.'], ['MENJODOHKAN', 'MENJODOHKAN', 'Pasangkan setiap pernyataan dengan pilihan yang sesuai.'], ['ESSAY', 'URAIAN', 'Jawablah pertanyaan dengan jelas dan tepat.']];
+    const jenis = [['PG', 'PILIHAN GANDA', 'Pilihlah satu jawaban yang paling tepat.'], ['PGK', 'PILIHAN GANDA KOMPLEKS', 'Berilah tanda centang (✓) pada semua jawaban yang benar.'], ['BENAR_SALAH', 'BENAR ATAU SALAH', 'Berilah tanda centang (✓) pada kolom B atau S.'], ['MENJODOHKAN', 'MENJODOHKAN', 'Hubungkan titik dengan garis ke pasangan yang tepat.'], ['ESSAY', 'URAIAN', 'Jawablah pertanyaan dengan jelas dan tepat.']];
     let no = 0, rom = 0, isi = '';
     for (const [kode, nama, petunjuk] of jenis) {
       const g = list.filter(q => q.QuestionType === kode);
@@ -9403,7 +9404,7 @@ async function bukaNaskah() {
   nkData = res.questions || [];
   const paket = [...new Map(nkData.map(q => [q.BankID, q])).values()];
   nkBank.innerHTML = paket.map(q => `<option value="${escapeHtml(q.BankID)}">${escapeHtml(q.BankTitle)} · ${escapeHtml(q.SubjectName)} · Kelas ${escapeHtml(q.ClassLevel)} (${nkData.filter(x => x.BankID === q.BankID).length} soal)</option>`).join('');
-  nkDlg.showModal();
+  switchTeacherTab('tabNaskah');
   nkRender();
 }
 [nkBank, nkMode, nkUjian, nkTgl, nkWaktu].forEach(e => e.onchange = nkRender);
