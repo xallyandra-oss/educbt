@@ -4006,7 +4006,7 @@
             </td>
             <td><span class="badge badge-green">${escapeHtml(keyDisplay)}</span></td>
             <td>
-              <div>Skor Maksimal: <strong>${q.QuestionType === 'ESSAY' ? 'Manual' : q.Weight}</strong></div>
+              <div>Skor Maksimal: <strong>${q.Weight}</strong>${q.QuestionType === 'ESSAY' ? ' <span style="font-size:11px; color:var(--text-muted);">(dinilai manual)</span>' : ''}</div>
               <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(q.Difficulty)}</div>
             </td>
             <td>
