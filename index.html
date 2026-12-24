@@ -1605,9 +1605,7 @@
               <button class="btn btn-success" onclick="exportQuestionsToWord()">
                 <i class="fa-solid fa-file-export"></i> Ekspor Soal ke Word (.docx)
               </button>
-              <button class="btn btn-outline" onclick="openPrintPaperModal()">
-                <i class="fa-solid fa-print"></i> Cetak Naskah A4 &amp; Kunci
-              </button>
+              
               <button class="btn btn-outline" onclick="switchTeacherTab('tabWordImport')">
                 <i class="fa-solid fa-file-word"></i> Impor dari Word / Excel
               </button>
@@ -2171,6 +2169,11 @@
           </div>
 
           <div class="print-hub-grid no-print">
+            <div class="print-hub-tile" data-print-pane="panePrintPaper" onclick="selectPrintHubFeature('panePrintPaper', this); fillPaperBankOptions();">
+              <i class="fa-solid fa-file-lines"></i>
+              <div class="tile-title">Naskah Soal &amp; Kunci</div>
+              <div class="tile-sub">Ujian offline, per kelompok, A4</div>
+            </div>
             <div class="print-hub-tile" data-print-pane="panePrintCards" onclick="selectPrintHubFeature('panePrintCards', this)">
               <i class="fa-solid fa-id-card"></i>
               <div class="tile-title">Kartu Peserta Ujian</div>
@@ -2201,6 +2204,29 @@
               <div class="tile-title">Daftar Nama per Ruang</div>
               <div class="tile-sub">Nama, Nomor Peserta, &amp; Kelas</div>
             </div>
+          </div>
+
+          <div id="panePrintPaper" class="print-hub-pane card hidden no-print">
+            <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-lines" style="color:var(--primary);"></i> Naskah Soal &amp; Kunci Jawaban (Ujian Offline)</div>
+            <div class="form-grid">
+              <div class="form-group"><label>Bank Soal</label><select id="ppBankSelect" class="form-control" onchange="loadPaperSourceFromBank()"><option value="">-- Pilih Bank Soal --</option></select></div>
+              <div class="form-group"><label>Kelompok Naskah (mis. Kelompok A / Paket 1)</label><input type="text" id="ppKelompok" class="form-control" placeholder="Kosongkan jika tidak perlu" oninput="renderPrintPaperPreview()"></div>
+              <div class="form-group"><label>Judul Naskah</label><input id="ppTitle" class="form-control" oninput="renderPrintPaperPreview()"></div>
+              <div class="form-group"><label>Mata Pelajaran</label><input id="ppSubject" class="form-control" oninput="renderPrintPaperPreview()"></div>
+              <div class="form-group"><label>Kelas</label><input id="ppClass" class="form-control" oninput="renderPrintPaperPreview()"></div>
+              <div class="form-group"><label>Waktu</label><input id="ppTime" class="form-control" value="60 menit" oninput="renderPrintPaperPreview()"></div>
+            </div>
+            <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px; font-size:13px;">
+              <label><input type="checkbox" id="ppKey" checked onchange="renderPrintPaperPreview()"> Sertakan halaman Kunci Jawaban</label>
+              <label><input type="checkbox" id="ppDisc" onchange="renderPrintPaperPreview()"> Sertakan pembahasan di kunci</label>
+              <label><input type="checkbox" id="ppKop" checked onchange="renderPrintPaperPreview()"> Tampilkan kop sekolah</label>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <button class="btn btn-success" onclick="doPrintPaper()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
+            </div>
+            <div id="ppInfo" style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;"></div>
+            <iframe id="ppFrame" style="width:100%; height:70vh; border:1px solid var(--border); border-radius:8px; background:#fff;"></iframe>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Pada jendela cetak pilih ukuran <b>A4</b>; untuk PDF pilih tujuan "Simpan sebagai PDF".</p>
           </div>
 
           <div id="panePrintCards" class="print-hub-pane card hidden no-print">
@@ -4725,95 +4751,146 @@
     }
 
     /* ================= CETAK NASKAH SOAL A4 & KUNCI JAWABAN ================= */
-    function openPrintPaperModal() {
-      const list = STATE.questionsList || [];
-      if (list.length === 0) {
-        showToast('Pilih/filter Bank Soal yang berisi butir soal terlebih dahulu.', 'warning');
-        return;
-      }
-      const bankOpts = (STATE.master.banks || []).find(b => String(b.BankID) === String(list[0].BankID));
-      const body = `
-        <div class="form-grid">
-          <div class="form-group"><label>Judul Naskah</label><input id="ppTitle" class="form-control" value="${escapeHtml(bankOpts ? bankOpts.BankTitle : 'NASKAH SOAL')}"></div>
-          <div class="form-group"><label>Mata Pelajaran</label><input id="ppSubject" class="form-control" value="${escapeHtml(bankOpts ? (bankOpts.SubjectName || '') : '')}"></div>
-          <div class="form-group"><label>Kelas</label><input id="ppClass" class="form-control" value="${escapeHtml(bankOpts ? String(bankOpts.ClassLevel || '') : '')}"></div>
-          <div class="form-group"><label>Waktu</label><input id="ppTime" class="form-control" value="60 menit"></div>
-        </div>
-        <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px; font-size:13px;">
-          <label><input type="checkbox" id="ppKey" checked> Sertakan halaman Kunci Jawaban</label>
-          <label><input type="checkbox" id="ppDisc"> Sertakan pembahasan di kunci</label>
-          <label><input type="checkbox" id="ppKop" checked> Tampilkan kop sekolah</label>
-        </div>
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-          <button class="btn btn-primary btn-sm" onclick="renderPrintPaperPreview()"><i class="fa-solid fa-eye"></i> Perbarui Preview</button>
-          <button class="btn btn-success btn-sm" onclick="doPrintPaper()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
-        </div>
-        <iframe id="ppFrame" style="width:100%; height:62vh; border:1px solid var(--border); border-radius:8px; background:#fff;"></iframe>
-        <p style="font-size:12px; color:var(--text-muted); margin-top:6px;">Pada jendela cetak pilih ukuran <b>A4</b>; untuk PDF pilih tujuan "Simpan sebagai PDF". Rumus LaTeX tampil sebagai teks pada naskah cetak.</p>
-      `;
-      openUniversalModal('Cetak Naskah Soal A4 & Kunci Jawaban (' + list.length + ' butir)', body, null, true);
-      setTimeout(renderPrintPaperPreview, 50);
-    }
-
     function buildPaperHtml() {
-      const list = STATE.questionsList || [];
+      const list = window._paperQuestions || [];
       const v = id => (document.getElementById(id) ? document.getElementById(id).value : '');
       const chk = id => Boolean(document.getElementById(id) && document.getElementById(id).checked);
-      const strip = t => formatRichText(String(t || '')).replace(/\\\(|\\\)/g, '');
+      const strip = t => formatRichText(String(t || ''));
       const isBlank = t => /^[\s_.\u2013\u2014-]*$/.test(String(t || ''));
-      const img = u => u ? `<div><img src="${escapeHtml(u)}" style="max-width:100%; max-height:200px; margin:4px 0;"></div>` : '';
+      const img = u => u ? '<img class="pimg" src="' + escapeHtml(u) + '">' : '';
       const isTrue = x => x === true || String(x).toUpperCase() === 'TRUE';
-      let prevStim = null;
+      const TYPE_ORDER = ['PG', 'PGK', 'MENJODOHKAN', 'BENAR_SALAH', 'ESSAY'];
+      const TYPE_TITLE = {
+        PG: 'Pilihan Ganda',
+        PGK: 'Pilihan Ganda Kompleks (jawaban boleh lebih dari satu)',
+        MENJODOHKAN: 'Menjodohkan (hubungkan pernyataan kiri dengan pasangannya di kanan)',
+        BENAR_SALAH: 'Benar / Salah (beri tanda centang pada kolom B atau S)',
+        ESSAY: 'Uraian',
+        LAIN: 'Lainnya'
+      };
+      const groups = TYPE_ORDER.map(t => ({ t: t, items: list.filter(q => (q.QuestionType || 'PG') === t) })).filter(g => g.items.length > 0);
+      const otherItems = list.filter(q => TYPE_ORDER.indexOf(q.QuestionType || 'PG') < 0);
+      if (otherItems.length) groups.push({ t: 'LAIN', items: otherItems });
+
       const keys = [];
-      const items = list.map((q, i) => {
-        const no = i + 1;
-        let html = '';
-        const stimSig = (q.StimulusText || '') + '|' + (q.StimulusImageURL || '');
-        if ((q.StimulusText || q.StimulusImageURL) && stimSig !== prevStim) {
-          html += `<div class="stim">${q.StimulusText ? '<div>' + strip(q.StimulusText) + '</div>' : ''}${img(q.StimulusImageURL)}</div>`;
-        }
-        prevStim = (q.StimulusText || q.StimulusImageURL) ? stimSig : null;
-        const opts = q.Options || [];
-        let inner = `<div class="qtext">${strip(q.QuestionText)}${img(q.QuestionImageURL)}</div>`;
-        let key = '';
-        if (q.QuestionType === 'PG' || q.QuestionType === 'PGK') {
-          if (q.QuestionType === 'PGK') inner = `<div class="qtext">${strip(q.QuestionText)} <i>(Pilih lebih dari satu jawaban)</i>${img(q.QuestionImageURL)}</div>`;
-          inner += opts.map((o, oi) => `<div class="opt"><span>${String.fromCharCode(65 + oi)}.</span><div>${strip(o.OptionText)}${img(o.OptionImageURL)}</div></div>`).join('');
-          key = opts.map((o, oi) => isTrue(o.IsCorrect) ? String.fromCharCode(65 + oi) : '').filter(Boolean).join(', ');
-        } else if (q.QuestionType === 'BENAR_SALAH') {
-          const st = opts.filter(o => !isBlank(o.OptionText) || o.OptionImageURL);
-          inner += `<table class="bs"><tr><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr>${st.map(o => `<tr><td>${strip(o.OptionText)}${img(o.OptionImageURL)}</td><td></td><td></td></tr>`).join('')}</table>`;
-          key = st.map((o, k) => (k + 1) + '=' + ((o.PairText === 'SALAH' || (!o.PairText && !isTrue(o.IsCorrect))) ? 'S' : 'B')).join(', ');
-        } else if (q.QuestionType === 'MENJODOHKAN') {
-          const left = opts.filter(o => !isBlank(o.OptionText) || o.OptionImageURL);
-          const rights = opts.map(o => String(o.PairText || '').trim()).filter(Boolean).sort((a, b) => a.localeCompare(b));
-          const uniq = Array.from(new Set(rights));
-          inner += `<table class="mj"><tr><th>Pernyataan</th><th style="width:60px;">Jawaban</th><th>Pilihan Jawaban</th></tr>${Math.max(left.length, uniq.length) ? Array.from({ length: Math.max(left.length, uniq.length) }).map((_, k) => `<tr><td>${left[k] ? (k + 1) + '. ' + strip(left[k].OptionText) + img(left[k].OptionImageURL) : ''}</td><td>${left[k] ? '......' : ''}</td><td>${uniq[k] ? String.fromCharCode(97 + k) + '. ' + escapeHtml(uniq[k]) : ''}</td></tr>`).join('') : ''}</table>`;
-          key = left.map((o, k) => (k + 1) + '-' + String.fromCharCode(97 + uniq.indexOf(String(o.PairText || '').trim()))).join(', ');
-        } else if (q.QuestionType === 'ESSAY') {
-          inner += '<div class="lines"></div><div class="lines"></div><div class="lines"></div>';
-          key = 'Uraian (dikoreksi manual)';
-        }
-        keys.push({ no, key, disc: q.Discussion || '' });
-        return `<div class="q"><span class="no">${no}.</span><div class="qbody">${html}${inner}</div></div>`;
-      }).join('');
+      let no = 0;
+      let body = '';
+      groups.forEach((g, gi) => {
+        body += '<div class="sec">' + String.fromCharCode(65 + gi) + '. ' + TYPE_TITLE[g.t] + '</div>';
+        let prevStim = null;
+        g.items.forEach(q => {
+          no++;
+          const opts = q.Options || [];
+          let stimHtml = '';
+          const stimSig = (q.StimulusText || '') + '|' + (q.StimulusImageURL || '');
+          if (q.StimulusText || q.StimulusImageURL) {
+            if (stimSig !== prevStim) {
+              stimHtml = '<div class="stim">' + (q.StimulusText ? '<div>' + strip(q.StimulusText) + '</div>' : '') + img(q.StimulusImageURL) + '</div>';
+            }
+            prevStim = stimSig;
+          } else {
+            prevStim = null;
+          }
+          let inner = '';
+          let key = '';
+          if (q.QuestionType === 'PG' || q.QuestionType === 'PGK') {
+            const isK = q.QuestionType === 'PGK';
+            inner = '<div class="qtext">' + strip(q.QuestionText) + (isK ? ' <i>(jawaban boleh lebih dari satu)</i>' : '') + img(q.QuestionImageURL) + '</div>';
+            const short = opts.length > 0 && opts.every(o => String(o.OptionText || '').length <= 40 && !o.OptionImageURL);
+            inner += '<div class="opts' + (short ? ' two' : '') + '">' + opts.map((o, oi) =>
+              '<div class="opt">' + (isK ? '<span class="box"></span>' : '<span class="let">' + String.fromCharCode(65 + oi) + '.</span>') +
+              '<div class="otxt">' + strip(o.OptionText) + img(o.OptionImageURL) + '</div></div>').join('') + '</div>';
+            key = opts.map((o, oi) => isTrue(o.IsCorrect) ? String.fromCharCode(65 + oi) : '').filter(Boolean).join(', ');
+          } else if (q.QuestionType === 'BENAR_SALAH') {
+            const st = opts.filter(o => !isBlank(o.OptionText) || o.OptionImageURL);
+            inner = '<div class="qtext">' + strip(q.QuestionText) + img(q.QuestionImageURL) + '</div>';
+            inner += '<table class="bs"><tr><th style="width:34px;">No</th><th>Pernyataan</th><th style="width:44px;">B</th><th style="width:44px;">S</th></tr>' +
+              st.map((o, k) => '<tr><td class="c">' + (k + 1) + '</td><td>' + strip(o.OptionText) + img(o.OptionImageURL) + '</td><td></td><td></td></tr>').join('') + '</table>';
+            key = st.map((o, k) => (k + 1) + '=' + ((o.PairText === 'SALAH' || (!o.PairText && !isTrue(o.IsCorrect))) ? 'S' : 'B')).join(', ');
+          } else if (q.QuestionType === 'MENJODOHKAN') {
+            const left = opts.filter(o => !isBlank(o.OptionText) || o.OptionImageURL);
+            const rights = Array.from(new Set(opts.map(o => String(o.PairText || '').trim()).filter(Boolean))).sort((x, y) => x.localeCompare(y));
+            inner = '<div class="qtext">' + strip(q.QuestionText) + img(q.QuestionImageURL) + '</div>';
+            const rowCount = Math.max(left.length, rights.length);
+            let rowsHtml = '';
+            for (let k = 0; k < rowCount; k++) {
+              const L = left[k];
+              const R = rights[k];
+              rowsHtml += '<tr><td class="ml">' + (L ? (k + 1) + '. ' + strip(L.OptionText) + img(L.OptionImageURL) : '') + '</td>' +
+                '<td class="dot"></td>' +
+                '<td class="mr">' + (R !== undefined ? String.fromCharCode(97 + k) + '. ' + escapeHtml(R) : '') + '</td></tr>';
+            }
+            inner += '<table class="mj">' + rowsHtml + '</table>';
+            key = left.map((L, k) => {
+              const idx = rights.indexOf(String(L.PairText || '').trim());
+              return (k + 1) + '-' + (idx >= 0 ? String.fromCharCode(97 + idx) : '?');
+            }).join(', ');
+          } else if (q.QuestionType === 'ESSAY') {
+            inner = '<div class="qtext">' + strip(q.QuestionText) + img(q.QuestionImageURL) + '</div><div class="lines"></div><div class="lines"></div><div class="lines"></div>';
+            key = 'Uraian (dikoreksi manual)';
+          } else {
+            inner = '<div class="qtext">' + strip(q.QuestionText) + img(q.QuestionImageURL) + '</div>';
+          }
+          keys.push({ no: no, key: key, disc: q.Discussion || '' });
+          body += '<div class="q"><span class="no">' + no + '.</span><div class="qbody">' + stimHtml + inner + '</div></div>';
+        });
+      });
 
       const kop = chk('ppKop') ? renderDocumentLetterheadHtml() : '';
-      const head = `${kop}<h3 style="text-align:center; margin:6px 0;">${escapeHtml(v('ppTitle')).toUpperCase()}</h3>
-        <table class="idt"><tr><td>Mata Pelajaran</td><td>: ${escapeHtml(v('ppSubject'))}</td><td>Kelas</td><td>: ${escapeHtml(v('ppClass'))}</td></tr>
-        <tr><td>Waktu</td><td>: ${escapeHtml(v('ppTime'))}</td><td>Nama / No. Absen</td><td>: ..............................</td></tr></table><hr style="border:1px solid #000;">`;
-      const keyPage = chk('ppKey') ? `<div class="keypage"><h3 style="text-align:center;">KUNCI JAWABAN &mdash; ${escapeHtml(v('ppTitle')).toUpperCase()}</h3>
-        <table class="keytb"><tr><th style="width:50px;">No</th><th>Kunci</th>${chk('ppDisc') ? '<th>Pembahasan</th>' : ''}</tr>${keys.map(k => `<tr><td>${k.no}</td><td>${escapeHtml(k.key)}</td>${chk('ppDisc') ? '<td>' + strip(k.disc) + '</td>' : ''}</tr>`).join('')}</table></div>` : '';
-      const css = `@page{size:A4;margin:18mm 16mm}body{font-family:'Times New Roman',serif;font-size:12pt;color:#000;margin:0}
-        .idt{width:100%;font-size:11.5pt;margin-bottom:6px}.idt td{padding:2px 4px}
-        .q{display:flex;gap:6px;margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}.no{min-width:26px;font-weight:bold}.qbody{flex:1}
-        .stim{margin:0 0 6px;text-align:justify}
-        .opt{display:flex;gap:6px;margin-left:4px}.opt>span{min-width:18px}
-        table.bs,table.mj,table.keytb{border-collapse:collapse;width:100%;margin-top:4px}
-        table.bs th,table.bs td,table.mj th,table.mj td,table.keytb th,table.keytb td{border:1px solid #000;padding:3px 6px;font-size:11pt;vertical-align:top}
-        table.bs th:not(:first-child),table.bs td:not(:first-child){width:60px;text-align:center}
-        .lines{border-bottom:1px dotted #000;height:22px}.keypage{page-break-before:always}img{max-width:100%}`;
-      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(v('ppTitle'))}</title><style>${css}</style></head><body>${head}${items}${keyPage}</body></html>`;
+      const kelTxt = v('ppKelompok').trim();
+      const head = kop + (kelTxt ? '<div style="text-align:center; font-weight:bold; margin-top:4px;">KELOMPOK: ' + escapeHtml(kelTxt.toUpperCase()) + '</div>' : '') + '<h3 style="text-align:center; margin:6px 0;">' + escapeHtml(v('ppTitle')).toUpperCase() + '</h3>' +
+        '<table class="idt"><tr><td>Mata Pelajaran</td><td>: ' + escapeHtml(v('ppSubject')) + '</td><td>Kelas</td><td>: ' + escapeHtml(v('ppClass')) + '</td></tr>' +
+        '<tr><td>Waktu</td><td>: ' + escapeHtml(v('ppTime')) + '</td><td>Nama / No. Absen</td><td>: ..............................</td></tr></table><hr style="border:1px solid #000;">';
+      const keyPage = chk('ppKey') ? '<div class="keypage"><h3 style="text-align:center;">KUNCI JAWABAN &mdash; ' + escapeHtml(v('ppTitle')).toUpperCase() + '</h3>' +
+        '<table class="keytb"><tr><th style="width:50px;">No</th><th>Kunci</th>' + (chk('ppDisc') ? '<th>Pembahasan</th>' : '') + '</tr>' +
+        keys.map(k => '<tr><td>' + k.no + '</td><td>' + escapeHtml(k.key) + '</td>' + (chk('ppDisc') ? '<td>' + strip(k.disc) + '</td>' : '') + '</tr>').join('') +
+        '</table></div>' : '';
+      const css = [
+        '@page{size:A4;margin:18mm 16mm}',
+        "body{font-family:'Times New Roman',serif;font-size:12pt;color:#000;margin:0}",
+        '.idt{width:100%;font-size:11.5pt;margin-bottom:6px}.idt td{padding:2px 4px}',
+        '.sec{font-weight:bold;margin:14px 0 8px;border-bottom:1px solid #000;padding-bottom:2px;break-after:avoid}',
+        '.q{display:flex;gap:6px;margin:0 0 10px;break-inside:avoid;page-break-inside:avoid}',
+        '.no{min-width:26px;font-weight:bold}.qbody{flex:1;min-width:0}',
+        '.stim{margin:0 0 6px;text-align:justify}.qtext{text-align:justify}',
+        '.opts{margin-top:4px}.opts.two{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px}',
+        '.opt{display:flex;gap:6px;margin-left:4px;align-items:flex-start}.let{min-width:18px}',
+        '.box{display:inline-block;width:12px;height:12px;border:1.2px solid #000;margin-top:3px;min-width:12px}',
+        '.otxt{flex:1}',
+        'table.bs,table.keytb{border-collapse:collapse;width:100%;margin-top:4px}',
+        'table.bs th,table.bs td,table.keytb th,table.keytb td{border:1px solid #000;padding:3px 6px;font-size:11pt;vertical-align:top}',
+        'table.bs td.c{text-align:center}',
+        'table.mj{border-collapse:collapse;width:100%;margin-top:6px}',
+        'table.mj td{padding:4px 6px;vertical-align:top;font-size:11.5pt}',
+        'table.mj td.ml{width:44%}table.mj td.mr{width:44%}',
+        'table.mj td.dot{width:12%;border-bottom:1.3px dotted #000;}',
+        '.lines{border-bottom:1px dotted #000;height:22px}',
+        '.pimg{display:block;max-height:180px;max-width:100%;margin:4px 0}',
+        '.keypage{page-break-before:always}'
+      ].join('\n');
+      return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(v('ppTitle')) + '</title><style>' + css + '</style></head><body>' + head + body + keyPage + '</body></html>';
+    }
+
+    function fillPaperBankOptions() {
+      const sel = document.getElementById('ppBankSelect');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">-- Pilih Bank Soal --</option>' +
+        (STATE.master.banks || []).map(b => `<option value="${escapeHtml(b.BankID)}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName || '')} - Kls ${escapeHtml(String(b.ClassLevel || ''))})</option>`).join('');
+    }
+
+    async function loadPaperSourceFromBank() {
+      const bankId = document.getElementById('ppBankSelect').value;
+      const info = document.getElementById('ppInfo');
+      window._paperQuestions = [];
+      if (!bankId) { if (info) info.textContent = ''; renderPrintPaperPreview(); return; }
+      const res = await callBackend('getQuestionsByFilter', [STATE.token, { BankID: bankId }], 'Memuat soal bank...');
+      window._paperQuestions = (res && res.questions) || [];
+      const b = (STATE.master.banks || []).find(x => String(x.BankID) === String(bankId)) || {};
+      document.getElementById('ppTitle').value = b.BankTitle || 'NASKAH SOAL';
+      document.getElementById('ppSubject').value = b.SubjectName || '';
+      document.getElementById('ppClass').value = b.ClassLevel ? ('Kelas ' + b.ClassLevel) : '';
+      if (info) info.textContent = window._paperQuestions.length + ' butir soal dimuat. Periksa pratinjau sebelum mencetak.';
+      renderPrintPaperPreview();
     }
 
     function renderPrintPaperPreview() {
@@ -4822,11 +4899,14 @@
     }
 
     function doPrintPaper() {
+      const fr = document.getElementById('ppFrame');
+      if (!fr) return;
+      fr.onload = function () {
+        const d = fr.contentDocument;
+        const pending = Array.from((d && d.images) || []).filter(im => !im.complete).map(im => new Promise(res => { im.onload = res; im.onerror = res; }));
+        Promise.all(pending).then(() => { fr.contentWindow.focus(); fr.contentWindow.print(); });
+      };
       renderPrintPaperPreview();
-      setTimeout(() => {
-        const fr = document.getElementById('ppFrame');
-        if (fr && fr.contentWindow) { fr.contentWindow.focus(); fr.contentWindow.print(); }
-      }, 400);
     }
 
     function removeWordPreviewItem(idx) {
@@ -5054,7 +5134,7 @@
             </td>
             <td><code style="font-weight:800; color:var(--primary-dark);">${escapeHtml(ex.Token || '-')}</code></td>
             <td style="font-size:12px;">
-              <div>KKM: <strong>${ex.KKM || 75}</strong> | Maks. Non-Essay: <strong>${(ex.MaxNonEssayScore !== undefined && ex.MaxNonEssayScore !== null && ex.MaxNonEssayScore !== '') ? ex.MaxNonEssayScore : 100}</strong></div>
+              <div>KKM: <strong>${ex.KKM || 75}</strong> | Skala nilai: <strong>0 - 100</strong></div>
               <div>Nilai: ${String(ex.ShowScore).toUpperCase() === 'TRUE' ? 'Tampil' : 'Sembunyi'}</div>
               <div>Anti-Curang: <strong>${(parseInt(ex.MaxCheatViolations, 10) || 0) > 0 ? 'Stop ' + ex.MaxCheatViolations + 'x' : 'Peringatan'}</strong></div>
               ${(parseInt(ex.MinSubmitMinutes, 10) || 0) > 0 ? '<div>Min. Selesai: <strong>' + ex.MinSubmitMinutes + ' Menit</strong></div>' : ''}
@@ -5203,10 +5283,7 @@
             <label>Standar KKM Ketuntasan</label>
             <input type="number" id="mdlExKKM" class="form-control" value="${ex.KKM || 75}" min="0" max="100">
           </div>
-          <div class="form-group">
-            <label>Nilai Maksimal Soal Non-Essay (Skala 1-100)</label>
-            <input type="number" step="0.5" id="mdlExMaxNonEssay" class="form-control" value="${(ex.MaxNonEssayScore !== undefined && ex.MaxNonEssayScore !== null && ex.MaxNonEssayScore !== '') ? ex.MaxNonEssayScore : 100}" min="1" max="100" title="Nilai maksimal total seluruh soal selain Essay (PG, PGK, Menjodohkan, B/S).">
-          </div>
+          
           <div class="form-group">
             <label>Batas Maks. Kecurangan (0 = Hanya Peringatan)</label>
             <input type="number" id="mdlExMaxCheat" class="form-control" value="${ex.MaxCheatViolations || 0}" min="0" max="50" title="Jika > 0, ujian otomatis dihentikan & dikumpulkan saat siswa mencapai batas pelanggaran pindah tab">
@@ -5316,7 +5393,7 @@
         MaxCheatViolations: parseInt(document.getElementById('mdlExMaxCheat').value, 10) || 0,
         RequireCamera: document.getElementById('mdlExRequireCamera') ? document.getElementById('mdlExRequireCamera').value : 'FALSE',
         MinSubmitMinutes: parseInt(document.getElementById('mdlExMinSubmit').value, 10) || 0,
-        MaxNonEssayScore: parseFloat(document.getElementById('mdlExMaxNonEssay').value) || 100,
+        MaxNonEssayScore: 100,
         KKM: parseFloat(document.getElementById('mdlExKKM').value) || 75,
         RandomizeQuestions: document.getElementById('mdlExRandQ').checked,
         RandomizeOptions: document.getElementById('mdlExRandOpt').checked,
@@ -5441,7 +5518,7 @@
           <td style="color:var(--danger); font-weight:700;">${r.WrongCount}</td>
           <td>${r.UnansweredCount}</td>
           <td>${r.TotalScoreObtained} / ${r.TotalMaxScore}</td>
-          <td class="final-grade-print"><strong>${Number(r.FinalGrade).toFixed(2)}</strong></td>
+          <td class="final-grade-print"><strong>${Number(r.FinalGrade).toFixed(2)}</strong>${r.IsProvisional === 'TRUE' ? '<br><span class="badge badge-yellow">Sementara (essay belum dinilai)</span>' : ''}</td>
           <td>
             <span class="badge ${r.IsPassed === 'TUNTAS' ? 'badge-green' : 'badge-red'}">${escapeHtml(r.IsPassed)}</span>
           </td>
@@ -5460,7 +5537,7 @@
       const ex = data.exam || {};
       const rows = (data.participantResults || []).filter(r => r.IsPassed !== 'TUNTAS')
         .sort((a, b) => (parseFloat(a.FinalGrade) || 0) - (parseFloat(b.FinalGrade) || 0));
-      const weak = (data.items || []).filter(i => i.TotalParticipants > 0)
+      const weak = (data.items || []).filter(i => i.TotalParticipants > 0 && i.QuestionType !== 'ESSAY')
         .map(i => ({ no: i.QuestionNumber, text: String(i.QuestionText || ''), pct: Math.round((i.FullCorrectCount / i.TotalParticipants) * 100) }))
         .filter(i => i.pct < 60).sort((a, b) => a.pct - b.pct).slice(0, 8);
       const kkm = ex.KKM !== undefined ? ex.KKM : '-';
@@ -6345,7 +6422,7 @@
           document.getElementById('studentDashboardView').classList.remove('hidden');
 
           if (res.showScore && res.result) {
-            showToast(`Ujian selesai! Nilai Akhir Anda: ${res.result.FinalGrade} (${res.result.IsPassed})`, 'success');
+            showToast(`Ujian selesai! Nilai ${res.result.IsProvisional === 'TRUE' ? 'sementara' : 'akhir'} Anda: ${res.result.FinalGrade} (${res.result.IsPassed})`, 'success');
           } else {
             showToast('Ujian berhasil dikumpulkan! Terima kasih telah mengikuti ujian.', 'success');
           }
@@ -8114,8 +8191,7 @@
         return;
       }
 
-      const maxNonE = (res.exam && res.exam.MaxNonEssayScore !== undefined) ? res.exam.MaxNonEssayScore : 100;
-      const maxEssB = (res.exam && res.exam.MaxEssayBudget !== undefined) ? res.exam.MaxEssayBudget : Math.max(0, 100 - maxNonE);
+      const maxEssB = 0;
       const rowsHtml = rows.map((r, idx) => {
         const maxAlloc = (r.AllocatedMaxScore !== undefined && r.AllocatedMaxScore !== null) ? r.AllocatedMaxScore : maxEssB;
         const nonGrade = (r.NonEssayGrade !== undefined && r.NonEssayGrade !== null) ? r.NonEssayGrade : 0;
@@ -8125,7 +8201,7 @@
           <td>
             <strong>${escapeHtml(r.StudentName)}</strong>
             <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(r.ClassName)}</div>
-            <div style="font-size:11px; color:var(--primary-dark); font-weight:600;">Non-Essay: ${nonGrade}</div>
+            <div style="font-size:11px; color:var(--primary-dark); font-weight:600;">Poin non-essay: ${nonGrade}</div>
           </td>
           <td><span class="badge badge-yellow">No. ${r.QuestionNumber}</span><div style="font-size:11px; color:var(--primary-dark); font-weight:700; margin-top:3px;">Rentang: 0 - ${maxAlloc}</div></td>
           <td style="max-width:240px; font-size:12.5px;">${formatRichText(r.QuestionText)}</td>
@@ -8144,7 +8220,7 @@
           <div style="font-size:13px;">
             <strong>Ujian:</strong> ${escapeHtml(res.exam.ExamTitle)} (${escapeHtml(res.exam.SubjectName)}) •
             <strong>Jumlah Soal Essay:</strong> ${res.essayQuestions.length} butir •
-            <span class="badge badge-blue">Maks. Non-Essay: ${maxNonE} | Jatah Essay: 0 - ${maxEssB}</span>
+            <span class="badge badge-blue">Skor maks. tiap essay = bobot soal &middot; Nilai akhir maks. 100</span>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
             <button class="btn btn-primary btn-sm" onclick="exportEssayAnswersToWord()">
@@ -8235,21 +8311,6 @@
       }
       if (scores.length === 0) {
         showToast('Isi minimal satu skor essay terlebih dahulu.', 'warning');
-        return;
-      }
-
-      const overList = [];
-      Object.keys(sumByPid).forEach(pid => {
-        const total = Math.round((metaByPid[pid].nonGrade + sumByPid[pid]) * 100) / 100;
-        if (total > 100) {
-          overList.push(metaByPid[pid].name + ' (Non-Essay ' + metaByPid[pid].nonGrade + ' + Essay ' + sumByPid[pid] + ' = ' + total + ')');
-        }
-      });
-
-      if (overList.length > 0) {
-        const warnText = 'Nilai akhir melebihi 100 untuk peserta berikut:\n- ' + overList.join('\n- ') + '\n\nSilakan sesuaikan skor essay terlebih dahulu sebelum menyimpan!';
-        showToast('Peringatan: Ada nilai akhir siswa yang melebihi 100! Sesuaikan skor essay sebelum menyimpan.', 'warning');
-        alert('PERINGATAN NILAI MELEBIHI 100!\n\n' + warnText);
         return;
       }
 
