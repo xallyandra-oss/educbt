@@ -1151,6 +1151,8 @@
           <i class="fa-solid fa-file-word"></i> Impor Soal Word (.docx)
         </button>
 
+<button class="nav-btn" onclick="bukaNaskah()"><i class="fa-solid fa-print"></i> Cetak Naskah &amp; Kunci</button>
+
         <div class="nav-section-label">Pelaksanaan & Evaluasi</div>
         <button class="nav-btn" data-tab="tabExams" onclick="switchTeacherTab('tabExams')">
           <i class="fa-solid fa-laptop-file"></i> Manajemen Ujian
@@ -1162,7 +1164,6 @@
           <i class="fa-solid fa-magnifying-glass-chart"></i> Analisis Butir Soal
         </button>
         <button class="nav-btn" onclick="bukaKoreksi()"><i class="fa-solid fa-pen-to-square"></i> Koreksi Essay</button>
-<button class="nav-btn" onclick="bukaNaskah()"><i class="fa-solid fa-print"></i> Cetak Naskah &amp; Kunci</button>
 <button class="nav-btn" data-tab="tabMonitoring" onclick="switchTeacherTab('tabMonitoring')">
           <i class="fa-solid fa-shield-halved"></i> Monitoring & Reset Login
         </button>
@@ -2633,6 +2634,7 @@
       anonKey: 'sb_publishable_Dnt__-qDiPCk4cvJV54-Pw_z1O2hAJX',       // Ganti dengan anon public key Supabase Anda
       bucket: 'cbt-assets'
     };
+
     function getSupabaseConfig() {
       const url = (SUPABASE_CONFIG.url || '').replace(/\/+$/, '');
       const key = (SUPABASE_CONFIG.anonKey || '').trim();
@@ -9309,15 +9311,20 @@ h1,h2,h3,.card-title{font-family:Poppins,Inter,sans-serif}
 @keyframes tIn{from{opacity:0;transform:translateX(40px) scale(.9)}}
 @keyframes tBar{to{width:0}}
 #nkDlg{width:min(880px,96vw);max-height:92vh;border:0;border-radius:18px;padding:16px;background:#fff;color:#111}
-#nkPage{background:#fff;color:#000;font:12pt/1.45 'Times New Roman',serif;padding:8px}
-#nkPage img{max-width:70%;max-height:70mm;border:0;display:block;margin:6px 0}
-#nkPage .s{break-inside:avoid;margin:0 0 10px}
+.nkf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.nkf label{font-size:12px;font-weight:700}.nkf select,.nkf input{display:block;width:100%;padding:8px;margin-top:3px}
 </style>
 <dialog id="nkDlg">
-  <p><select id="nkBank" style="max-width:100%;padding:8px"></select> <select id="nkMode" style="padding:8px"><option value="">Naskah soal</option><option value="k">Kunci jawaban</option></select>
-  <button class="btn btn-primary" id="nkPrint">Cetak / Simpan PDF</button> <button class="btn" onclick="nkDlg.close()">Tutup</button></p>
-  <div id="nkPage"></div>
+  <div class="nkf">
+    <label>Paket Soal<select id="nkBank"></select></label>
+    <label>Dokumen<select id="nkMode"><option value="">Naskah soal</option><option value="k">Kunci jawaban</option></select></label>
+    <label>Nama ujian<input id="nkUjian" value="ASESMEN SUMATIF"></label>
+    <label>Hari, tanggal<input id="nkTgl" placeholder="Senin, 4 Januari 2027"></label>
+    <label>Waktu<input id="nkWaktu" value="90 menit"></label>
+  </div>
+  <p><button class="btn btn-primary" id="nkPrint">Cetak / Simpan PDF</button> <button class="btn" onclick="nkDlg.close()">Tutup</button></p>
+  <iframe id="nkView" title="Pratinjau" style="width:100%;height:55vh;border:1px solid #cbd5e1;background:#fff"></iframe>
 </dialog>
+<div id="nkTemp" style="position:absolute;left:-9999px;top:0;width:180mm"></div>
 <script>
 function bukaKoreksi() {
   switchTeacherTab('tabResults');
@@ -9325,55 +9332,82 @@ function bukaKoreksi() {
   else showToast('Pilih ujian, lalu klik menu Koreksi Essay sekali lagi.', 'info');
 }
 let nkData = [];
-function nkHtml(t) {
-  const d = new DOMParser().parseFromString(String(t ?? '').replace(/\n/g, '<br>'), 'text/html');
-  d.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(e => e.remove());
-  d.querySelectorAll('*').forEach(e => [...e.attributes].forEach(a => { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) e.removeAttribute(a.name); }));
-  return d.body.innerHTML;
+const nkImg = u => u ? `<img src="${escapeHtml(u)}">` : '';
+const NK_CSS = `@page{size:A4;margin:15mm 18mm}body{font:12pt/1.4 'Times New Roman',serif;color:#000;margin:0;padding:8px}@media print{body{padding:0}}
+.kop{display:flex;align-items:center;gap:12px;border-bottom:4px double #000;padding-bottom:6px;text-align:center}.kop img{height:22mm}.kop div{flex:1}.kop b{font-size:16pt;text-transform:uppercase}
+h3{text-align:center;font-size:12pt;margin:10px 0;text-transform:uppercase}h4{font-size:12pt;margin:12px 0 6px}
+table{border-collapse:collapse;width:100%}td{vertical-align:top;padding:2px 4px}.box td{border:1px solid #000}
+.s{display:flex;gap:6px;margin:0 0 8px;break-inside:avoid;text-align:justify}.s>b{font-weight:400;min-width:24px}.s>div{flex:1}
+.o{display:grid;gap:0 16px}.o.dua{grid-template-columns:1fr 1fr}.o>div{display:flex;gap:6px}img{max-width:70%;max-height:65mm}.s img{display:block;margin:4px 0}
+.ttd td{width:50%;text-align:center;padding-top:18px}`;
+function nkKop() {
+  const s = STATE.settings || {};
+  if (s.LETTERHEAD_MODE === 'CUSTOM_IMAGE' && s.SCHOOL_LETTERHEAD_IMAGE) return `<img src="${escapeHtml(s.SCHOOL_LETTERHEAD_IMAGE)}" style="width:100%;max-width:100%">`;
+  return `<div class="kop">${s.SCHOOL_LOGO ? nkImg(s.SCHOOL_LOGO) : ''}<div><b>${escapeHtml(s.SCHOOL_NAME || 'NAMA SEKOLAH')}</b><br>${escapeHtml(s.SCHOOL_ADDRESS || '')}</div></div>`;
 }
-const nkImg = u => u ? `<img src="${String(u).replace(/"/g, '&quot;')}">` : '';
-function nkRender() {
-  const list = nkData.filter(q => q.BankID === nkBank.value), kunci = nkMode.value === 'k', b = list[0];
-  if (!b) { nkPage.textContent = 'Belum ada soal.'; return; }
-  const body = list.map((q, i) => {
-    const o = q.Options || [], benar = o.filter(x => String(x.IsCorrect).toUpperCase() === 'TRUE');
-    if (kunci) {
-      const k = q.QuestionType === 'ESSAY' ? 'Dikoreksi guru'
-        : q.QuestionType === 'MENJODOHKAN' ? o.map(x => `${nkHtml(x.OptionText)} → ${nkHtml(x.PairText)}`).join('; ')
-        : q.QuestionType === 'BENAR_SALAH' ? o.map((x, n) => `${n + 1}) ${String(x.IsCorrect).toUpperCase() === 'TRUE' ? 'Benar' : 'Salah'}`).join(', ')
-        : benar.map(x => x.OptionLabel).join(', ');
-      return `<div class="s"><b>${i + 1}.</b> ${k || '-'}</div>`;
+function nkSoal(q, no) {
+  const o = q.Options || [], t = q.QuestionType;
+  let j = '';
+  if (t === 'ESSAY') j = '';
+  else if (t === 'MENJODOHKAN') {
+    const kanan = o.map(x => x.PairText || '').sort();
+    j = '<table class="box"><tr><td><b>Pernyataan</b></td><td><b>Pilihan pasangan</b></td></tr>' + o.map((x, n) => `<tr><td>(${n + 1}) ${formatRichText(x.OptionText)}</td><td>${String.fromCharCode(65 + n)}. ${formatRichText(kanan[n])}</td></tr>`).join('') + '</table>';
+  } else if (t === 'BENAR_SALAH') {
+    j = '<table class="box"><tr><td><b>Pernyataan</b></td><td><b>B</b></td><td><b>S</b></td></tr>' + o.map(x => `<tr><td>${formatRichText(x.OptionText)}</td><td style="width:28px"></td><td style="width:28px"></td></tr>`).join('') + '</table>';
+  } else {
+    const dua = o.every(x => String(x.OptionText || '').length < 35 && !x.OptionImageURL);
+    // Dua kolom dibaca menurun: A, B, C di kiri
+    const urut = dua ? `grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(o.length / 2)},auto)` : '';
+    j = `<div class="o ${dua ? 'dua' : ''}" style="${urut}">` + o.map(x => `<div><span>${x.OptionLabel}.</span><span>${formatRichText(x.OptionText)}${nkImg(x.OptionImageURL)}</span></div>`).join('') + '</div>';
+  }
+  return `<div class="s"><b>${no}.</b><div>${formatRichText(q.QuestionText)}${nkImg(q.ImageURL)}${j}</div></div>`;
+}
+function nkKunci(q) {
+  const o = q.Options || [], ya = x => String(x.IsCorrect).toUpperCase() === 'TRUE';
+  if (q.QuestionType === 'ESSAY') return 'Sesuai pedoman penskoran guru';
+  if (q.QuestionType === 'MENJODOHKAN') {
+    const kanan = o.map(x => x.PairText || '').sort();
+    return o.map((x, n) => `(${n + 1}) ${String.fromCharCode(65 + kanan.indexOf(x.PairText || ''))}`).join(', ');
+  }
+  if (q.QuestionType === 'BENAR_SALAH') return o.map((x, n) => `(${n + 1}) ${ya(x) ? 'B' : 'S'}`).join(', ');
+  return o.filter(ya).map(x => x.OptionLabel).join(', ') || '-';
+}
+async function nkRender() {
+  const list = nkData.filter(q => q.BankID === nkBank.value), b = list[0], s = STATE.settings || {}, kunci = nkMode.value === 'k';
+  if (!b) { nkTemp.textContent = 'Belum ada soal pada paket ini.'; }
+  else {
+    const jenis = [['PG', 'PILIHAN GANDA', 'Pilihlah satu jawaban yang paling tepat.'], ['PGK', 'PILIHAN GANDA KOMPLEKS', 'Pilihlah semua jawaban yang benar.'], ['BENAR_SALAH', 'BENAR ATAU SALAH', 'Berilah tanda centang (✓) pada kolom B atau S.'], ['MENJODOHKAN', 'MENJODOHKAN', 'Pasangkan setiap pernyataan dengan pilihan yang sesuai.'], ['ESSAY', 'URAIAN', 'Jawablah pertanyaan dengan jelas dan tepat.']];
+    let no = 0, rom = 0, isi = '';
+    for (const [kode, nama, petunjuk] of jenis) {
+      const g = list.filter(q => q.QuestionType === kode);
+      if (!g.length) continue;
+      const judul = `<h4>${['I', 'II', 'III', 'IV', 'V'][rom++]}. ${nama}</h4>`;
+      isi += judul + (kunci
+        ? '<table class="box">' + g.map(q => `<tr><td style="width:36px">${++no}</td><td>${nkKunci(q)}</td></tr>`).join('') + '</table>'
+        : `<p><i>${petunjuk}</i></p>` + g.map(q => nkSoal(q, ++no)).join(''));
     }
-    let jawab = '';
-    if (q.QuestionType === 'ESSAY') jawab = '<br><br><br>';
-    else if (q.QuestionType === 'MENJODOHKAN') {
-      const kanan = o.map(x => x.PairText).sort();
-      jawab = '<table style="width:100%">' + o.map((x, n) => `<tr><td>${n + 1}. ${nkHtml(x.OptionText)}</td><td>○ ○</td><td>${nkHtml(kanan[n])}</td></tr>`).join('') + '</table>';
-    } else jawab = o.map((x, n) => `<div style="margin-left:18px">${q.QuestionType === 'BENAR_SALAH' ? `${n + 1}) ${nkHtml(x.OptionText)} (B / S)` : `${x.OptionLabel}. ${nkHtml(x.OptionText)}`}${nkImg(x.OptionImageURL)}</div>`).join('');
-    return `<div class="s"><b>${i + 1}.</b> ${nkHtml(q.QuestionText)}${nkImg(q.ImageURL)}${jawab}</div>`;
-  }).join('');
-  nkPage.innerHTML = `<h3 style="text-align:center;margin:0">${kunci ? 'KUNCI JAWABAN' : 'NASKAH SOAL'}<br>${nkHtml(b.BankTitle)}</h3><p style="text-align:center">${nkHtml(b.SubjectName)} · Kelas ${nkHtml(b.ClassLevel)}</p>${kunci ? '' : '<p>Nama: ........................ &nbsp; Kelas: ........ &nbsp; Tanggal: ............</p>'}<hr>${body}`;
-  window.MathJax?.typesetPromise?.([nkPage]);
-  window.renderMathInElement?.(nkPage);
+    nkTemp.innerHTML = nkKop()
+      + `<h3>${kunci ? 'Kunci Jawaban<br>' : ''}${escapeHtml(nkUjian.value)}<br>Semester ${escapeHtml(s.SEMESTER || '....')} Tahun Pelajaran ${escapeHtml(s.ACADEMIC_YEAR || '....')}</h3>`
+      + `<table><tr><td>Mata Pelajaran</td><td>: ${escapeHtml(b.SubjectName)}</td><td>Hari, Tanggal</td><td>: ${escapeHtml(nkTgl.value || '....................')}</td></tr><tr><td>Kelas</td><td>: ${escapeHtml(b.ClassLevel)}</td><td>Waktu</td><td>: ${escapeHtml(nkWaktu.value)}</td></tr></table><hr>`
+      + (kunci ? '' : '<p>Nama: ........................................ &nbsp; Nomor Peserta: ........................</p><b>PETUNJUK UMUM</b><ol><li>Berdoalah sebelum mengerjakan.</li><li>Tulis nama dan nomor peserta pada lembar jawaban.</li><li>Periksa kelengkapan soal sebelum menjawab.</li><li>Kerjakan dahulu soal yang dianggap mudah.</li><li>Periksa kembali jawaban sebelum diserahkan.</li></ol>')
+      + isi
+      + (kunci ? `<table class="ttd"><tr><td>Mengetahui,<br>Kepala Sekolah<br><br><br><br><u>${escapeHtml(s.PRINCIPAL_NAME || '..............................')}</u><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '')}</td><td>${escapeHtml(s.SCHOOL_CITY || '')}, ....................<br>Guru Mata Pelajaran<br><br><br><br>..............................<br>NIP.</td></tr></table>` : '<h3>~ Selamat Mengerjakan ~</h3>');
+  }
+  try { await window.MathJax?.typesetPromise?.([nkTemp]); } catch (e) { console.warn(e); }
+  const mj = document.getElementById('MJX-CHTML-styles')?.outerHTML || '';
+  nkView.srcdoc = `<!doctype html><meta charset="utf-8"><title>Naskah Soal</title>${mj}<style>${NK_CSS}</style>${nkTemp.innerHTML}`;
 }
 async function bukaNaskah() {
-  const res = await callBackend('getQuestionsByFilter', [STATE.token, {}], 'Memuat soal...');
+  const res = await callBackend('getQuestionsByFilter', [STATE.token, {}], 'Memuat paket soal...');
   if (!res?.success) return;
   nkData = res.questions || [];
-  nkBank.innerHTML = [...new Map(nkData.map(q => [q.BankID, q.BankTitle]))].map(([id, t]) => `<option value="${nkHtml(id)}">${nkHtml(t)}</option>`).join('');
-  nkRender();
+  const paket = [...new Map(nkData.map(q => [q.BankID, q])).values()];
+  nkBank.innerHTML = paket.map(q => `<option value="${escapeHtml(q.BankID)}">${escapeHtml(q.BankTitle)} · ${escapeHtml(q.SubjectName)} · Kelas ${escapeHtml(q.ClassLevel)} (${nkData.filter(x => x.BankID === q.BankID).length} soal)</option>`).join('');
   nkDlg.showModal();
+  nkRender();
 }
-nkBank.onchange = nkMode.onchange = nkRender;
-nkPrint.onclick = () => {
-  const f = document.createElement('iframe');
-  f.style.cssText = 'position:fixed;width:0;height:0;border:0';
-  document.body.appendChild(f);
-  const css = [...document.querySelectorAll('style,link[rel=stylesheet]')].filter(e => /katex|mathjax/i.test(e.href || e.id)).map(e => e.outerHTML).join('');
-  f.contentDocument.write(`<title>Naskah</title>${css}<style>@page{size:A4;margin:15mm}body{font:12pt/1.45 'Times New Roman',serif}img{max-width:70%;max-height:70mm;border:0;display:block;margin:6px 0}.s{break-inside:avoid;margin:0 0 10px}td{padding:3px 8px;vertical-align:top}</style>${nkPage.innerHTML}`);
-  f.contentDocument.close();
-  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 600);
-};
+[nkBank, nkMode, nkUjian, nkTgl, nkWaktu].forEach(e => e.onchange = nkRender);
+nkPrint.onclick = () => { nkView.contentWindow.focus(); nkView.contentWindow.print(); };
 </script>
 </body>
 </html>
