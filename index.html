@@ -2633,7 +2633,6 @@
       anonKey: 'sb_publishable_Dnt__-qDiPCk4cvJV54-Pw_z1O2hAJX',       // Ganti dengan anon public key Supabase Anda
       bucket: 'cbt-assets'
     };
-
     function getSupabaseConfig() {
       const url = (SUPABASE_CONFIG.url || '').replace(/\/+$/, '');
       const key = (SUPABASE_CONFIG.anonKey || '').trim();
@@ -7757,6 +7756,8 @@
 
       const maxNonE = (res.exam && res.exam.MaxNonEssayScore !== undefined) ? res.exam.MaxNonEssayScore : 100;
       const maxEssB = (res.exam && res.exam.MaxEssayBudget !== undefined) ? res.exam.MaxEssayBudget : Math.max(0, 100 - maxNonE);
+      const bobotEsai = res.essayQuestions.reduce((t, q) => t + Number(q.Weight || 1), 0);
+      res.rows.forEach(r => { r.AllocatedMaxScore = Math.floor(maxEssB * Number(r.Weight || 1) / bobotEsai * 100 + 1e-7) / 100; });
       const rowsHtml = rows.map((r, idx) => {
         const maxAlloc = (r.AllocatedMaxScore !== undefined && r.AllocatedMaxScore !== null) ? r.AllocatedMaxScore : maxEssB;
         const nonGrade = (r.NonEssayGrade !== undefined && r.NonEssayGrade !== null) ? r.NonEssayGrade : 0;
@@ -7772,7 +7773,7 @@
           <td style="max-width:240px; font-size:12.5px;">${formatRichText(r.QuestionText)}</td>
           <td dir="auto" class="${getScriptClass(r.StudentAnswer)}" style="white-space:pre-wrap; min-width:240px; background:#fefce8; font-size:13px;">${escapeHtml(r.StudentAnswer)}</td>
           <td style="width:115px;">
-            <input type="number" step="0.5" min="0" max="${maxAlloc}" class="form-control essay-score-input"
+            <input type="number" step="0.01" min="0" max="${maxAlloc}" class="form-control essay-score-input"
               data-pid="${escapeHtml(r.ParticipantID)}" data-qid="${escapeHtml(r.QuestionID)}"
               data-name="${escapeHtml(r.StudentName)}" data-nongrade="${nonGrade}" data-maxbudget="${maxAlloc}"
               value="${r.IsGraded ? r.ScoreObtained : ''}" placeholder="0 - ${maxAlloc}" style="padding:6px 8px; font-weight:700;">
@@ -7797,7 +7798,7 @@
           </div>
         </div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          * Setiap soal essay memiliki rentang bebas <strong>0 - ${maxEssB}</strong> (tidak dibagi rata). Pastikan total <strong>Nilai Non-Essay + Total Skor Essay</strong> tiap siswa tidak melebihi <strong>100</strong> sebelum menyimpan.
+          * Batas tiap soal esai dihitung dari bobotnya: <strong>jatah ${maxEssB} × bobot soal ÷ total bobot esai</strong>.
         </div>
         <div class="table-responsive">
           <table class="data-table">
