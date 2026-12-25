@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CBT Pro v6.0 — — Sistem Ujian Berbasis Komputer</title>
+  <title>Latihan Ujian Online</title>
   <!-- Google Fonts & FontAwesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,44 +122,66 @@
     }
 
     /* ================= HALAMAN LOGIN ================= */
-    .login-wrapper {
-      min-height: 100vh;
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 55%, var(--secondary) 100%);
+    .login-wrapper { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr); background: var(--bg-card); }
+    .login-hero {
+      position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
-      padding: 20px;
+      gap: 34px;
+      padding: 48px 6vw;
+      color: #fff;
+      overflow: hidden;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900' preserveAspectRatio='xMinYMin slice'%3E%3Cpath fill='%232577b8' d='M0 0h470l130 320L0 610z'/%3E%3Cpath fill='%232e84c8' d='M170 0h730v60L400 330z'/%3E%3Cpath fill='%232b5a87' d='M900 470v430H330z'/%3E%3C/svg%3E") left top / cover no-repeat, #326698;
     }
-    .login-card {
-      background: #fff;
-      width: 100%;
-      max-width: 430px;
-      border-radius: 18px;
-      box-shadow: var(--shadow-lg);
-      padding: 36px 32px;
-      text-align: center;
+    .login-hero > div { position: relative; width: 100%; max-width: 560px; margin: 0 auto; }
+    .login-hero h1 { font-size: clamp(28px, 3.3vw, 46px); font-weight: 600; line-height: 1.18; text-wrap: balance; }
+    .login-hero-sub { margin-top: 14px; font-size: 17px; line-height: 1.6; max-width: 46ch; }
+    .login-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .login-banner-img:not(.hidden) ~ .login-hero-text { padding: 20px 24px; border-radius: 12px; background: rgba(20, 45, 70, 0.78); }
+    .login-sample { padding: 20px 24px 22px; border-radius: 12px; background: var(--bg-card); color: var(--text-main); box-shadow: 0 24px 50px rgba(10, 30, 55, 0.35); }
+    .login-sample-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); font-size: 17px; }
+    .login-sample-head span { font-size: 13px; color: var(--text-muted); }
+    .login-sample p { font-size: 16px; line-height: 1.6; margin-bottom: 10px; }
+    .login-sample button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 10px; border: none; border-radius: 8px; background: none; color: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+    .login-sample button:hover { background: var(--bg-body); }
+    .login-sample button.selected { background: var(--primary-light); }
+    .login-sample button.selected .option-mark { border-color: #0d6efd; background: #0d6efd; box-shadow: inset 0 0 0 5px var(--bg-card); }
+    .login-sample .option-mark { flex-basis: 26px; height: 26px; }
+    #loginSampleResult { min-height: 48px; margin-top: 10px; font-size: 14.5px; line-height: 1.6; }
+    #loginSampleResult b.ok { color: #198754; }
+    #loginSampleResult b.no { color: #dc3545; }
+    body.dark-mode #loginSampleResult b.ok { color: #6fd3a0; }
+    body.dark-mode #loginSampleResult b.no { color: #ff9aa4; }
+
+    .login-side { display: flex; align-items: center; justify-content: center; padding: 40px 28px; background: var(--bg-card); }
+    .login-form-box { width: 100%; max-width: 400px; }
+    .login-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+    .login-brand img { width: 60px; height: 60px; flex-shrink: 0; object-fit: contain; }
+    .login-brand strong { font-size: 19px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+    .login-form-box h2 { font-size: 27px; font-weight: 600; margin-bottom: 20px; }
+    .login-form-box .form-group label { font-size: 14px; font-weight: 500; color: var(--text-main); }
+    .login-form-box .form-control { height: 50px; font-size: 16px; border-radius: 8px; }
+    .login-form-box .anbk-pill { width: 100%; min-height: 50px; font-size: 16px; font-weight: 500; }
+    .login-buy { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--border); text-align: center; font-size: 15px; }
+    .login-buy p { margin-bottom: 10px; }
+    .login-buy a { text-decoration: none; }
+    .login-forgot { display: block; margin: 24px auto 0; border: none; background: none; color: var(--text-muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
+    #loginView:not(.hidden) ~ .v60-theme-bar { display: none; }
+    @media (max-width: 900px) {
+      .login-wrapper { display: flex; flex-direction: column; }
+      .login-side { order: -1; padding: 32px 20px 36px; }
+      .login-brand { margin-bottom: 26px; }
+      .login-brand img { width: 50px; height: 50px; }
+      .login-hero { flex: 1; padding: 36px 20px 44px; gap: 24px; }
+      .login-hero-sub { font-size: 15.5px; }
+      .login-sample { padding: 16px; }
     }
-    .login-logo {
-      width: 76px;
-      height: 76px;
-      object-fit: contain;
-      margin: 0 auto 14px;
-      display: block;
-      border-radius: 14px;
-      padding: 6px;
-      background: var(--primary-light);
-    }
-    .login-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-bottom: 4px;
-    }
-    .login-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 26px;
-    }
+
+    .form-grid.exam-sched-grid { grid-template-columns: 1fr 1fr; }
+    .exam-sched-grid .form-group { margin-bottom: 0; min-width: 0; }
+    #mdlExSchedSummary { margin-top: 10px !important; }
+    @media (max-width: 420px) { .form-grid.exam-sched-grid { gap: 12px 10px; } .exam-sched-grid .form-control { padding-inline: 8px; } }
 
     /* ================= LAYOUT DASHBOARD GURU ================= */
     .app-layout {
@@ -1021,7 +1043,7 @@
       --danger-light: rgba(239, 68, 68, 0.18);
     }
     body.dark-mode .card, body.dark-mode .stat-card, body.dark-mode .modal-box,
-    body.dark-mode .login-split-box, body.dark-mode .login-right-panel, body.dark-mode .topbar,
+    body.dark-mode .topbar,
     body.dark-mode .q-card-box, body.dark-mode .exam-nav-panel, body.dark-mode .print-hub-tile {
       background: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important;
     }
@@ -1034,11 +1056,6 @@
     body.dark-mode .btn-outline { background: #1e293b !important; color: #e2e8f0 !important; border-color: #475569 !important; }
     body.dark-mode .match-node-card, body.dark-mode .seat-box { background: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }
 
-    .login-split-box { display: grid; grid-template-columns: 1.15fr 1fr; width: 100%; max-width: 960px; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); }
-    .login-left-panel { position: relative; background: linear-gradient(145deg, var(--primary-dark) 0%, var(--primary) 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px; min-height: 460px; overflow: hidden; }
-    .login-left-panel img.login-banner-img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; z-index: 1; }
-    .login-left-overlay { position: relative; z-index: 2; text-align: center; width: 100%; }
-    .login-right-panel { padding: 38px 34px; display: flex; flex-direction: column; justify-content: center; text-align: center; position: relative; }
     .password-input-wrap { position: relative; display: flex; align-items: center; }
     .password-input-wrap input { padding-right: 42px; }
     .password-eye-btn { position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; font-size: 15px; }
@@ -1123,8 +1140,6 @@
     .sidebar-version-box { font-size: 11.5px; color: #94a3b8; text-align: center; margin-bottom: 8px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
 
     @media (max-width: 820px) {
-      .login-split-box { grid-template-columns: 1fr; max-width: 440px; }
-      .login-left-panel { min-height: 200px; padding: 24px; }
       .match-board-wrap { grid-template-columns: 1fr 44px 1fr; }
     }
     @media (max-width: 768px) {
@@ -1193,70 +1208,56 @@
   <!-- =====================================================================
        1. VIEW: HALAMAN LOGIN (GURU & SISWA)
        ===================================================================== -->
-  <div id="loginView" class="login-wrapper">
-    <div class="login-split-box">
-      <div class="login-left-panel" id="loginLeftPanel">
-        <img id="loginBannerImg" class="login-banner-img hidden" src="" alt="Banner Ujian">
-        <div id="loginDefaultArt" class="login-left-overlay">
-          <svg viewBox="0 0 320 220" style="width:100%; max-width:290px; height:auto; margin-bottom:16px; filter:drop-shadow(0 12px 24px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
-            <rect x="28" y="24" width="264" height="156" rx="16" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
-            <rect x="44" y="42" width="232" height="118" rx="10" fill="#ffffff" fill-opacity="0.95"/>
-            <rect x="60" y="58" width="120" height="10" rx="5" style="fill:var(--primary);"/>
-            <rect x="60" y="76" width="196" height="7" rx="3.5" fill="#cbd5e1"/>
-            <rect x="60" y="90" width="160" height="7" rx="3.5" fill="#cbd5e1"/>
-            <circle cx="70" cy="116" r="7" fill="#10b981"/>
-            <rect x="86" y="112" width="90" height="8" rx="4" fill="#64748b"/>
-            <circle cx="70" cy="136" r="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
-            <rect x="86" y="132" width="110" height="8" rx="4" fill="#94a3b8"/>
-            <rect x="206" y="114" width="54" height="28" rx="8" style="fill:var(--primary);"/>
-            <text x="233" y="132" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold" font-family="sans-serif">CBT 6.0</text>
-            <rect x="112" y="184" width="96" height="10" rx="5" fill="#ffffff" fill-opacity="0.8"/>
-          </svg>
-          <div style="font-size:22px; font-weight:800; letter-spacing:0.3px;">CBT Pro v6.0</div>
-          <div style="font-size:13px; opacity:0.9; margin-top:6px; max-width:300px; margin-inline:auto; line-height:1.5;">
-            Platform Asesmen Berbasis Komputer Modern, Aman, &amp; Terintegrasi untuk SD, SMP, SMA, dan SMK.
-          </div>
-        </div>
+  <div id="loginView" class="anbk login-wrapper">
+    <section class="login-hero">
+      <img id="loginBannerImg" class="login-banner-img hidden" src="" alt="">
+      <div class="login-hero-text">
+        <h1 id="loginHeadline">Latihan ujian dari rumah, kapan saja.</h1>
+        <p class="login-hero-sub">Kerjakan paket soal dengan tampilan seperti ANBK, supaya terbiasa sebelum hari ujian.</p>
       </div>
+      <div class="login-sample">
+        <div class="login-sample-head">Coba satu soal <span>Tanpa akun</span></div>
+        <p>Ibu punya &frac34; liter susu. Setelah dipakai membuat kue, sisanya &frac14; liter. Berapa liter susu yang dipakai?</p>
+        <div id="loginSampleOptions">
+          <button type="button" aria-pressed="false" onclick="answerLoginSample(this, false)"><span class="option-mark"></span>&frac14; liter</button>
+          <button type="button" aria-pressed="false" onclick="answerLoginSample(this, true)"><span class="option-mark"></span>&frac12; liter</button>
+          <button type="button" aria-pressed="false" onclick="answerLoginSample(this, false)"><span class="option-mark"></span>1 liter</button>
+        </div>
+        <div id="loginSampleResult" role="status">Pilih jawabanmu.</div>
+      </div>
+    </section>
 
-      <div class="login-right-panel">
-        <img id="loginSchoolLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo Sekolah" class="login-logo">
-        <div id="loginSchoolName" class="login-title">CBT PRO NUSANTARA</div>
-        <div id="loginSubtitle" class="login-subtitle">Sistem Ujian Berbasis Komputer Terintegrasi</div>
-
+    <section class="login-side">
+      <div class="login-form-box">
+        <div class="login-brand">
+          <img id="loginSchoolLogo" src="icon-192.png" alt="">
+          <strong id="loginSchoolName">Latihan Ujian Online</strong>
+        </div>
+        <h2>Masuk ke akunmu</h2>
         <form id="loginForm" onsubmit="handleLoginSubmit(event)">
           <div class="form-group">
-            <label><i class="fa-solid fa-user"></i> Username atau NIS Siswa</label>
-            <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan Username atau NIS" required autocomplete="username">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" class="form-control" required autocomplete="username" autocapitalize="none">
           </div>
           <div class="form-group">
-            <label><i class="fa-solid fa-lock"></i> Password</label>
+            <label for="loginPassword">Password</label>
             <div class="password-input-wrap">
-              <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan Password" required autocomplete="current-password">
-              <button type="button" class="password-eye-btn" onclick="toggleLoginPasswordVisibility()" title="Tampilkan / Sembunyikan Password">
+              <input type="password" id="loginPassword" class="form-control" required autocomplete="current-password">
+              <button type="button" class="password-eye-btn" onclick="toggleLoginPasswordVisibility()" title="Tampilkan / sembunyikan password" aria-label="Tampilkan atau sembunyikan password">
                 <i id="loginPasswordEyeIcon" class="fa-solid fa-eye"></i>
               </button>
             </div>
           </div>
-          <button type="submit" class="btn btn-primary btn-block" style="padding:12px; font-size:15px; margin-top:8px;">
-            <i class="fa-solid fa-right-to-bracket"></i> Masuk Aplikasi
-          </button>
-          <button type="button" class="btn btn-outline btn-block" style="padding:10px; font-size:14px; margin-top:8px;" onclick="openQrLoginModal()">
-            <i class="fa-solid fa-qrcode"></i> Login dengan QR Code Kartu Siswa
-          </button>
+          <button type="submit" class="anbk-pill" style="margin-top:6px;">Masuk</button>
+          <button type="button" class="anbk-pill ghost" style="margin-top:10px;" onclick="openQrLoginModal()"><i class="fa-solid fa-qrcode"></i> Masuk dengan kartu QR</button>
         </form>
-        <div style="margin-top:12px; text-align:center;">
-          <button type="button" class="btn btn-outline btn-sm" style="border:none; color:var(--primary); font-size:12.5px;" onclick="openForgotAdminPasswordModal()">
-            <i class="fa-solid fa-key"></i> Lupa Password Admin?
-          </button>
+        <div id="loginBuyBox" class="login-buy hidden">
+          <p>Belum punya akun latihan?</p>
+          <a id="loginBuyLink" class="anbk-pill green" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Beli akun lewat WhatsApp</a>
         </div>
-
-        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); font-size:12px; color:var(--text-muted);">
-          Gunakan akun Guru untuk mengelola ujian atau NIS/Username Siswa untuk mengikuti ujian.
-          <div style="margin-top:6px; font-weight:700; color:var(--primary);">CBT Pro v6.0 &bull; Mode Supabase + GitHub Pages</div>
-        </div>
+        <button type="button" class="login-forgot" onclick="openForgotAdminPasswordModal()">Lupa password admin</button>
       </div>
-    </div>
+    </section>
   </div>
 
   <!-- =====================================================================
@@ -1266,7 +1267,7 @@
     <!-- SIDEBAR GURU -->
     <aside id="teacherSidebar" class="sidebar">
       <div class="sidebar-brand">
-        <img id="sidebarLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo">
+        <img id="sidebarLogo" src="icon-192.png" alt="Logo">
         <div class="sidebar-brand-text">
           <h2 id="sidebarSchoolName">CBT PRO</h2>
           <span id="sidebarAcademicYear">TP 2026/2027 - Ganjil</span>
@@ -1342,7 +1343,7 @@
           <button class="menu-toggle" onclick="toggleMobileSidebar()">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Sistem CBT Sekolah</div>
+          <div style="font-weight:700; color:var(--primary-dark);" id="topbarSchoolTitle">Latihan Ujian Online</div>
           <span class="app-version-pill">v6.0</span>
         </div>
         <div class="topbar-user">
@@ -1360,7 +1361,7 @@
           <div class="page-header">
             <div class="page-title">
               <h1>Dashboard Eksekutif CBT</h1>
-              <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian sekolah.</p>
+              <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian.</p>
             </div>
             <div style="display:flex; gap:10px;">
               <button class="btn btn-primary" onclick="openBankWorkspace('', 'import')">
@@ -1432,32 +1433,34 @@
           <div class="page-header">
             <div class="page-title">
               <h1>Pengaturan Umum</h1>
-              <p>Kelola identitas sekolah &amp; logo, kop surat dokumen cetak, serta tampilan &amp; keamanan halaman login.</p>
+              <p>Kelola identitas organisasi &amp; logo, kop surat dokumen cetak, serta tampilan &amp; keamanan halaman login.</p>
             </div>
           </div>
 
           <div class="card">
             <form id="schoolSettingsForm" onsubmit="handleSaveSchoolSettings(event)">
               <div class="settings-group-box">
-                <div class="settings-group-title"><i class="fa-solid fa-school"></i> 1. Identitas Sekolah &amp; Logo</div>
+                <div class="settings-group-title"><i class="fa-solid fa-building"></i> 1. Identitas Organisasi Penyelenggara</div>
                 <div class="form-grid">
-                  <div class="form-group"><label>Nama Sekolah *</label><input type="text" id="setSchoolName" class="form-control" required></div>
+                  <div class="form-group"><label>Nama Organisasi *</label><input type="text" id="setSchoolName" class="form-control" required></div>
+                  <div class="form-group"><label>Kalimat Utama di Halaman Login</label><input type="text" id="setOrgTagline" class="form-control" maxlength="80" placeholder="Latihan ujian dari rumah, kapan saja."></div>
+                  <div class="form-group"><label>WhatsApp Penjualan Akun</label><input type="tel" id="setOrgWhatsApp" class="form-control" placeholder="081234567890"><small style="color:var(--text-muted);">Jika diisi, tombol beli akun muncul di halaman login.</small></div>
                   <div class="form-group"><label>Tahun Pelajaran *</label><input type="text" id="setAcademicYear" class="form-control" placeholder="2026/2027" required></div>
                   <div class="form-group"><label>Semester *</label><select id="setSemester" class="form-control"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
-                  <div class="form-group"><label>Zona Waktu Sekolah *</label><select id="setTimezone" class="form-control"><option value="WIB">WIB (Asia/Jakarta - UTC+7)</option><option value="WITA">WITA (Asia/Makassar - UTC+8)</option><option value="WIT">WIT (Asia/Jayapura - UTC+9)</option></select></div>
-                  <div class="form-group"><label>Nama Kepala Sekolah *</label><input type="text" id="setPrincipalName" class="form-control" required></div>
-                  <div class="form-group"><label>NIP Kepala Sekolah</label><input type="text" id="setPrincipalNip" class="form-control"></div>
-                  <div class="form-group"><label>Alamat Lengkap Sekolah</label><input type="text" id="setSchoolAddress" class="form-control"></div>
+                  <div class="form-group"><label>Zona Waktu *</label><select id="setTimezone" class="form-control"><option value="WIB">WIB (Asia/Jakarta - UTC+7)</option><option value="WITA">WITA (Asia/Makassar - UTC+8)</option><option value="WIT">WIT (Asia/Jayapura - UTC+9)</option></select></div>
+                  <div class="form-group"><label>Nama Penanggung Jawab *</label><input type="text" id="setPrincipalName" class="form-control" required></div>
+                  <div class="form-group"><label>Nomor Identitas Penanggung Jawab</label><input type="text" id="setPrincipalNip" class="form-control"></div>
+                  <div class="form-group"><label>Alamat Organisasi</label><input type="text" id="setSchoolAddress" class="form-control"></div>
                   <div class="form-group"><label>Kota / Kabupaten (Untuk Tanggal Tanda Tangan Surat)</label><input type="text" id="setSchoolCity" class="form-control" placeholder="Contoh: Tanjung Jabung Timur"></div>
-                  <div class="form-group"><label>URL Logo Sekolah (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
-                  <div class="form-group"><label>Unggah Logo Sekolah Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
+                  <div class="form-group"><label>URL Logo (atau Unggah File di Samping)</label><input type="text" id="setSchoolLogoUrl" class="form-control"></div>
+                  <div class="form-group"><label>Unggah Logo Baru (PNG/JPG)</label><input type="file" id="setLogoFileInput" class="form-control" accept="image/*"></div>
                 </div>
               </div>
 
               <div class="settings-group-box">
                 <div class="settings-group-title"><i class="fa-solid fa-file-lines"></i> 2. KOP Surat Dokumen Cetak</div>
                 <div class="form-grid">
-                  <div class="form-group" style="margin-bottom:0;"><label>Mode Kop Surat Dokumen Cetak</label><select id="setLetterheadMode" class="form-control"><option value="STANDARD">Standar (Logo + Teks Identitas Sekolah)</option><option value="CUSTOM_IMAGE">Kop Surat Custom (Gambar Kop Full-Width)</option></select></div>
+                  <div class="form-group" style="margin-bottom:0;"><label>Mode Kop Surat Dokumen Cetak</label><select id="setLetterheadMode" class="form-control"><option value="STANDARD">Standar (Logo + Teks Identitas Organisasi)</option><option value="CUSTOM_IMAGE">Kop Surat Custom (Gambar Kop Full-Width)</option></select></div>
                   <div class="form-group" style="margin-bottom:0;"><label>URL Gambar Kop Surat Custom (Opsional)</label><input type="text" id="setLetterheadUrl" class="form-control" placeholder="uploads/... atau https://..."></div>
                   <div class="form-group" style="margin-bottom:0;"><label>Upload Gambar Kop Surat Custom (PNG/JPG)</label><input type="file" id="setLetterheadFileInput" class="form-control" accept="image/*"></div>
                 </div>
@@ -2011,7 +2014,7 @@
               <div id="repSignatureBlock" class="print-only-signature">
                 <div id="repSignPrincipalBox" style="text-align:center; width:230px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Penanggung Jawab</div>
                   <div style="height:52px;"></div>
                   <div><strong id="printRepPrincipalName">-</strong></div>
                   <div id="printRepPrincipalNip">NIP. -</div>
@@ -2148,7 +2151,7 @@
               <div id="anlSignatureBlock" class="print-only-signature">
                 <div id="anlSignPrincipalBox" style="text-align:center; width:230px;">
                   <div>Mengetahui,</div>
-                  <div>Kepala Sekolah</div>
+                  <div>Penanggung Jawab</div>
                   <div style="height:52px;"></div>
                   <div><strong id="printAnlPrincipalName">-</strong></div>
                   <div id="printAnlPrincipalNip">NIP. -</div>
@@ -2284,7 +2287,7 @@
               <p>Pilih salah satu fitur cetak di bawah ini untuk membuka pengaturan dan pratinjau dokumen siap cetak (A4).</p>
             </div>
             <label style="display:inline-flex; align-items:center; gap:8px; font-weight:700; font-size:13px; background:var(--bg-card); padding:8px 14px; border:1px solid var(--border); border-radius:8px; cursor:pointer;">
-              <input type="checkbox" id="printIncludePrincipalSign" checked> Sertakan Tempat TTD Kepala Sekolah
+              <input type="checkbox" id="printIncludePrincipalSign" checked> Sertakan Tempat TTD Penanggung Jawab
             </label>
           </div>
 
@@ -2339,7 +2342,7 @@
             <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px; font-size:13px;">
               <label><input type="checkbox" id="ppKey" checked onchange="renderPrintPaperPreview()"> Sertakan halaman Kunci Jawaban</label>
               <label><input type="checkbox" id="ppDisc" onchange="renderPrintPaperPreview()"> Sertakan pembahasan di kunci</label>
-              <label><input type="checkbox" id="ppKop" checked onchange="renderPrintPaperPreview()"> Tampilkan kop sekolah</label>
+              <label><input type="checkbox" id="ppKop" checked onchange="renderPrintPaperPreview()"> Tampilkan kop organisasi</label>
             </div>
             <div style="display:flex; gap:8px; margin-bottom:8px;">
               <button class="btn btn-success" onclick="doPrintPaper()"><i class="fa-solid fa-print"></i> Cetak / Simpan PDF</button>
@@ -2362,8 +2365,8 @@
                 <input type="text" id="printCardHeaderLine1" class="form-control" value="KARTU PESERTA UJIAN CBT" placeholder="KARTU PESERTA UJIAN CBT">
               </div>
               <div class="form-group" style="margin-bottom:0;">
-                <label>Kop Kartu — Baris 2 (Kosongkan = Nama Sekolah)</label>
-                <input type="text" id="printCardHeaderLine2" class="form-control" placeholder="Otomatis Nama Sekolah">
+                <label>Kop Kartu — Baris 2 (Kosongkan = Nama Organisasi)</label>
+                <input type="text" id="printCardHeaderLine2" class="form-control" placeholder="Otomatis Nama Organisasi">
               </div>
               <div class="form-group" style="margin-bottom:0;">
                 <label>Kop Kartu — Subjudul / Nama Kegiatan (Opsional)</label>
@@ -2490,10 +2493,10 @@
   <div id="studentDashboardView" class="anbk student-shell hidden" data-screen="home">
     <header class="anbk-header">
       <div class="anbk-brand">
-        <img id="studentTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo sekolah">
+        <img id="studentTopLogo" src="icon-192.png" alt="Logo">
         <div>
-          <strong id="studentTopSchool">CBT PRO SEKOLAH</strong>
-          <span>APLIKASI UJIAN &bull; <span id="studentTopSub"></span></span>
+          <strong id="studentTopSchool">Latihan Ujian Online</strong>
+          <span>LATIHAN UJIAN ONLINE</span>
         </div>
       </div>
       <div class="anbk-user">
@@ -2551,10 +2554,10 @@
   <div id="examRunnerView" class="anbk exam-runner-wrapper hidden">
     <header class="anbk-header">
       <div class="anbk-brand">
-        <img id="runnerTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo sekolah">
+        <img id="runnerTopLogo" src="icon-192.png" alt="Logo">
         <div>
-          <strong id="runnerTopSchool">CBT PRO SEKOLAH</strong>
-          <span>APLIKASI UJIAN</span>
+          <strong id="runnerTopSchool">Latihan Ujian Online</strong>
+          <span>LATIHAN UJIAN ONLINE</span>
         </div>
       </div>
       <div class="anbk-user">
@@ -3200,15 +3203,36 @@
       } catch (e) {}
     });
 
+    // 0812-3456-7890 atau +62812... menjadi 62812...; kosong bila tidak masuk akal
+    function normalizeWhatsAppNumber(raw) {
+      const d = String(raw || '').replace(/\D/g, '').replace(/^0/, '62');
+      return /^\d{9,15}$/.test(d) ? d : '';
+    }
+
+    function answerLoginSample(btn, isCorrect) {
+      document.querySelectorAll('#loginSampleOptions button').forEach(b => {
+        b.classList.toggle('selected', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      document.getElementById('loginSampleResult').innerHTML = isCorrect
+        ? '<b class="ok">Benar!</b> &frac34; &minus; &frac14; = 2/4, sama dengan &frac12; liter.'
+        : '<b class="no">Belum tepat.</b> Kurangkan sisa susu dari jumlah awal, lalu coba lagi.';
+    }
+
     function applySchoolBranding() {
       const s = STATE.settings || {};
-      const name = s.SCHOOL_NAME || 'SMP NEGERI UNGGULAN NUSANTARA';
-      const logo = s.SCHOOL_LOGO || 'https://cdn-icons-png.flaticon.com/512/3135/3135755.png';
+      const name = s.SCHOOL_NAME || 'Latihan Ujian Online';
+      const org = parseV51Config().org || {};
+      const logo = s.SCHOOL_LOGO || 'icon-192.png';
       const tp = 'TP ' + (s.ACADEMIC_YEAR || '2026/2027') + ' - ' + (s.SEMESTER || 'Ganjil');
 
       document.getElementById('loginSchoolLogo').src = logo;
       document.getElementById('loginSchoolName').textContent = name;
-      document.getElementById('loginSubtitle').textContent = 'Sistem Ujian Berbasis Komputer • ' + tp;
+      document.title = name;
+      document.getElementById('loginHeadline').textContent = org.tag || 'Latihan ujian dari rumah, kapan saja.';
+      const wa = normalizeWhatsAppNumber(org.wa);
+      document.getElementById('loginBuyBox').classList.toggle('hidden', !wa);
+      if (wa) document.getElementById('loginBuyLink').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Halo ' + name + ', saya ingin membeli akun latihan.');
 
       document.getElementById('sidebarLogo').src = logo;
       document.getElementById('sidebarSchoolName').textContent = name;
@@ -3220,10 +3244,11 @@
       document.getElementById('runnerTopLogo').src = logo;
       document.getElementById('runnerWatermark').src = logo;
       document.getElementById('runnerTopSchool').textContent = name;
-      document.getElementById('studentTopSub').textContent = tp;
 
       // Isi form pengaturan sekolah
       document.getElementById('setSchoolName').value = s.SCHOOL_NAME || '';
+      document.getElementById('setOrgTagline').value = org.tag || '';
+      document.getElementById('setOrgWhatsApp').value = org.wa || '';
       document.getElementById('setAcademicYear').value = s.ACADEMIC_YEAR || '';
       document.getElementById('setSemester').value = s.SEMESTER || 'Ganjil';
       document.getElementById('setPrincipalName').value = s.PRINCIPAL_NAME || '';
@@ -3241,17 +3266,8 @@
       const lbUrlEl = document.getElementById('setLoginBannerUrl');
       if (lbUrlEl) lbUrlEl.value = s.LOGIN_BANNER_IMAGE || '';
       const bannerImg = document.getElementById('loginBannerImg');
-      const defArt = document.getElementById('loginDefaultArt');
-      if (bannerImg && defArt) {
-        if (s.LOGIN_BANNER_IMAGE) {
-          bannerImg.src = s.LOGIN_BANNER_IMAGE;
-          bannerImg.classList.remove('hidden');
-          defArt.classList.add('hidden');
-        } else {
-          bannerImg.classList.add('hidden');
-          defArt.classList.remove('hidden');
-        }
-      }
+      bannerImg.classList.toggle('hidden', !s.LOGIN_BANNER_IMAGE);
+      if (s.LOGIN_BANNER_IMAGE) bannerImg.src = s.LOGIN_BANNER_IMAGE;
       const cardUrlEl = document.getElementById('printCardExamUrl');
       if (cardUrlEl && !cardUrlEl.value) cardUrlEl.value = s.EXAM_PORTAL_URL || '';
     }
@@ -3483,6 +3499,13 @@
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
     async function handleSaveSchoolSettings(e) {
       e.preventDefault();
+      const waRaw = document.getElementById('setOrgWhatsApp').value.trim();
+      if (waRaw && !normalizeWhatsAppNumber(waRaw)) {
+        showToast('Nomor WhatsApp tidak valid. Contoh: 081234567890', 'warning');
+        return;
+      }
+      const v51 = parseV51Config();
+      v51.org = { tag: document.getElementById('setOrgTagline').value.trim(), wa: waRaw };
       const payload = {
         SCHOOL_NAME: document.getElementById('setSchoolName').value.trim(),
         ACADEMIC_YEAR: document.getElementById('setAcademicYear').value.trim(),
@@ -3492,7 +3515,7 @@
         SCHOOL_LOGO: document.getElementById('setSchoolLogoUrl').value.trim(),
         SCHOOL_ADDRESS: document.getElementById('setSchoolAddress').value.trim(),
         TIMEZONE: document.getElementById('setTimezone').value,
-        SCHOOL_CITY: encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', parseV51Config()),
+        SCHOOL_CITY: encodeSchoolCityWithV51(document.getElementById('setSchoolCity') ? document.getElementById('setSchoolCity').value.trim() : '', v51),
         LETTERHEAD_MODE: document.getElementById('setLetterheadMode') ? document.getElementById('setLetterheadMode').value : 'STANDARD',
         SCHOOL_LETTERHEAD_IMAGE: document.getElementById('setLetterheadUrl') ? document.getElementById('setLetterheadUrl').value.trim() : '',
         ADMIN_RECOVERY_CODE: document.getElementById('setAdminRecoveryCode') ? document.getElementById('setAdminRecoveryCode').value.trim() : '',
@@ -3516,7 +3539,7 @@
         payload.letterheadMimeType = lhData.mimeType;
       }
 
-      const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas sekolah...');
+      const res = await callBackend('saveSchoolSettings', [STATE.token, payload], 'Menyimpan identitas organisasi...');
       if (res.success) {
         STATE.settings = res.settings;
         applySchoolBranding();
@@ -5356,7 +5379,7 @@
         <tr>
           <td><strong>${escapeHtml(ex.ExamTitle)}</strong></td>
           <td>${escapeHtml(ex.SubjectName)}</td>
-          <td>${escapeHtml(ex.ExamDate)} (${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)})</td>
+          <td>${escapeHtml(formatExamSchedule(ex))}</td>
           <td>${ex.DurationMinutes} Menit</td>
           <td>${ex.QuestionCount} Soal</td>
           <td><span class="badge badge-blue">${escapeHtml(ex.Token || 'Tanpa Token')}</span></td>
@@ -5403,8 +5426,8 @@
             </td>
             <td><span class="badge badge-blue">${escapeHtml(clsNames)}</span></td>
             <td>
-              <div>${escapeHtml(ex.ExamDate)}</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(STATE.settings.TIMEZONE || 'WIB')}</div>
+              <div>${escapeHtml(formatExamSchedule(ex))} ${escapeHtml(STATE.settings.TIMEZONE || 'WIB')}</div>
+              ${isRangeExam(ex) ? '<span class="badge badge-green">Latihan mandiri</span>' : ''}
             </td>
             <td>
               <div>${ex.DurationMinutes} Menit</div>
@@ -5435,19 +5458,80 @@
       loadExamResultsAndAnalysis('ANALYSIS');
     }
 
+    // Tanggal lokal (YYYY-MM-DD), digeser sekian hari dari tanggal dasar
+    function localDateStr(addDays, base) {
+      const d = base ? new Date(base + 'T00:00:00') : new Date();
+      d.setDate(d.getDate() + addDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function isRangeExam(ex) {
+      return Boolean(ex && ex.EndDate && String(ex.EndDate) > String(ex.ExamDate || ''));
+    }
+
+    function formatShortDate(iso) {
+      const d = new Date(String(iso || '') + 'T00:00:00');
+      return isNaN(d) ? String(iso || '-') : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // Teks jadwal untuk satu hari maupun rentang tanggal
+    function formatExamSchedule(ex) {
+      if (isRangeExam(ex)) return `${formatShortDate(ex.ExamDate)} ${ex.StartTime} s.d. ${formatShortDate(ex.EndDate)} ${ex.EndTime}`;
+      return `${formatShortDate(ex.ExamDate)}, ${ex.StartTime} - ${ex.EndTime}`;
+    }
+
+    function setExamRangeDays(days) {
+      const startEl = document.getElementById('mdlExDate');
+      if (!startEl.value) startEl.value = localDateStr(0);
+      document.getElementById('mdlExEndDate').value = localDateStr(days, startEl.value);
+      updateExamScheduleUI();
+    }
+
+    function updateExamScheduleUI(modeChanged = false) {
+      const range = document.getElementById('mdlExSchedMode').value === 'RANGE';
+      const val = id => document.getElementById(id).value;
+      if (modeChanged) {
+        document.getElementById('mdlExStart').value = range ? '00:00' : '07:30';
+        document.getElementById('mdlExEnd').value = range ? '23:59' : '09:30';
+        if (range && !val('mdlExEndDate')) { setExamRangeDays(30); return; }
+      }
+      document.getElementById('mdlExEndDateWrap').classList.toggle('hidden', !range);
+      document.getElementById('mdlExPresets').classList.toggle('hidden', !range);
+      document.getElementById('mdlExDateLabel').textContent = range ? 'Dibuka Tanggal *' : 'Tanggal Ujian *';
+      document.getElementById('mdlExStartLabel').textContent = range ? 'Dibuka Jam *' : 'Jam Mulai *';
+      document.getElementById('mdlExEndLabel').textContent = range ? 'Ditutup Jam *' : 'Jam Selesai *';
+      const sched = { ExamDate: val('mdlExDate'), EndDate: range ? val('mdlExEndDate') : '', StartTime: val('mdlExStart'), EndTime: val('mdlExEnd') };
+      const err = getExamScheduleError(sched, range);
+      const sum = document.getElementById('mdlExSchedSummary');
+      sum.style.color = err ? 'var(--danger)' : '';
+      sum.textContent = err || (range
+        ? `Peserta bebas memulai kapan saja dari ${formatExamSchedule(sched)}. Durasi dihitung sejak peserta menekan Mulai.`
+        : `Peserta mengerjakan pada ${formatExamSchedule(sched)}.`);
+    }
+
+    function getExamScheduleError(p, range) {
+      if (!p.ExamDate || !p.StartTime || !p.EndTime) return 'Lengkapi tanggal dan jam.';
+      if (range) {
+        if (!p.EndDate) return 'Isi tanggal tutup.';
+        if (p.EndDate <= p.ExamDate) return 'Tanggal tutup harus setelah tanggal buka.';
+      } else if (p.EndTime <= p.StartTime) return 'Jam selesai harus setelah jam mulai.';
+      return '';
+    }
+
     async function openExamModal(examId = '') {
       if (STATE.master.banks.length === 0) {
         showToast('Buat Bank Soal dan isi butir soal terlebih dahulu sebelum membuat jadwal ujian.', 'warning');
         return;
       }
 
-      const todayStr = new Date().toISOString().substring(0, 10);
+      const todayStr = localDateStr(0);
       const ex = STATE.master.exams.find(x => x.ExamID === examId) || {
         ExamTitle: '',
         SubjectID: STATE.master.subjects[0] ? STATE.master.subjects[0].SubjectID : '',
         ClassIDs: '',
         TeacherID: STATE.session.RefID,
         ExamDate: todayStr,
+        EndDate: '',
         StartTime: '07:30',
         EndTime: '09:30',
         DurationMinutes: 60,
@@ -5525,19 +5609,37 @@
           <div id="examStudentChecklistBox" style="max-height:175px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; font-size:12.5px;"></div>
         </div>
 
+        <div class="form-group">
+          <label for="mdlExSchedMode">Waktu Pelaksanaan *</label>
+          <select id="mdlExSchedMode" class="form-control" onchange="updateExamScheduleUI(true)">
+            <option value="DAY" ${isRangeExam(ex) ? '' : 'selected'}>Satu hari, pada jam tertentu</option>
+            <option value="RANGE" ${isRangeExam(ex) ? 'selected' : ''}>Latihan mandiri, rentang tanggal</option>
+          </select>
+        </div>
+        <div id="mdlExPresets" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          ${[[7, '7 hari'], [14, '14 hari'], [30, '30 hari'], [90, '90 hari'], [365, '1 tahun']].map(([n, t]) => `<button type="button" class="btn btn-outline btn-sm" onclick="setExamRangeDays(${n})">${t}</button>`).join('')}
+        </div>
+        <div class="form-grid exam-sched-grid">
+          <div class="form-group">
+            <label for="mdlExDate" id="mdlExDateLabel">Tanggal Ujian *</label>
+            <input type="date" id="mdlExDate" class="form-control" value="${escapeHtml(ex.ExamDate)}" onchange="updateExamScheduleUI()">
+          </div>
+          <div class="form-group">
+            <label for="mdlExStart" id="mdlExStartLabel">Jam Mulai *</label>
+            <input type="time" id="mdlExStart" class="form-control" value="${escapeHtml(ex.StartTime)}" onchange="updateExamScheduleUI()">
+          </div>
+          <div class="form-group" id="mdlExEndDateWrap">
+            <label for="mdlExEndDate">Ditutup Tanggal *</label>
+            <input type="date" id="mdlExEndDate" class="form-control" value="${escapeHtml(ex.EndDate || '')}" onchange="updateExamScheduleUI()">
+          </div>
+          <div class="form-group">
+            <label for="mdlExEnd" id="mdlExEndLabel">Jam Selesai *</label>
+            <input type="time" id="mdlExEnd" class="form-control" value="${escapeHtml(ex.EndTime)}" onchange="updateExamScheduleUI()">
+          </div>
+        </div>
+        <p id="mdlExSchedSummary" style="margin:-4px 0 16px; font-size:13px; color:var(--text-muted);"></p>
+
         <div class="form-grid">
-          <div class="form-group">
-            <label>Tanggal Ujian *</label>
-            <input type="date" id="mdlExDate" class="form-control" value="${escapeHtml(ex.ExamDate)}">
-          </div>
-          <div class="form-group">
-            <label>Jam Mulai *</label>
-            <input type="time" id="mdlExStart" class="form-control" value="${escapeHtml(ex.StartTime)}">
-          </div>
-          <div class="form-group">
-            <label>Jam Selesai *</label>
-            <input type="time" id="mdlExEnd" class="form-control" value="${escapeHtml(ex.EndTime)}">
-          </div>
           <div class="form-group">
             <label>Durasi Pengerjaan (Menit) *</label>
             <input type="number" id="mdlExDuration" class="form-control" value="${ex.DurationMinutes || 60}" min="5">
@@ -5614,6 +5716,7 @@
           window._examPreselectedQuestionIds = selRes.questionIds || [];
         }
       }
+      updateExamScheduleUI();
       toggleExamSelectionMethodUI();
       renderExamParticipantStudentList();
       await loadBankQuestionsForExamModal();
@@ -5651,6 +5754,7 @@
       const selectedClasses = Array.from(document.querySelectorAll('input[name="exClsChk"]:checked')).map(el => el.value);
       const selectedManualQs = Array.from(document.querySelectorAll('input[name="exManualQChk"]:checked')).map(el => el.value);
 
+      const isRange = document.getElementById('mdlExSchedMode').value === 'RANGE';
       const payload = {
         ExamID: examId,
         ExamTitle: document.getElementById('mdlExTitle').value.trim(),
@@ -5660,6 +5764,7 @@
         ClassIDs: selectedClasses,
         ExcludedStudentIDs: Array.from(window._examModalExcludedSet || []),
         ExamDate: document.getElementById('mdlExDate').value,
+        EndDate: isRange ? document.getElementById('mdlExEndDate').value : '',
         StartTime: document.getElementById('mdlExStart').value,
         EndTime: document.getElementById('mdlExEnd').value,
         DurationMinutes: parseInt(document.getElementById('mdlExDuration').value, 10) || 60,
@@ -5679,11 +5784,18 @@
         ShowDiscussion: document.getElementById('mdlExShowDisc').checked
       };
 
+      const schedErr = getExamScheduleError(payload, isRange);
+      if (schedErr) { showToast(schedErr, 'warning'); return; }
+
       const res = await callBackend('saveExam', [STATE.token, payload], 'Menyimpan konfigurasi ujian & snapshot soal...');
       if (res.success) {
         showToast(res.message, 'success');
         closeUniversalModal();
-        refreshTeacherData();
+        await refreshTeacherData();
+        // Server lama mengabaikan EndDate: beri tahu admin, jangan diam-diam jadi ujian satu hari
+        if (isRange && !STATE.master.exams.some(x => x.ExamTitle === payload.ExamTitle && x.EndDate === payload.EndDate)) {
+          alert('Tanggal tutup belum tersimpan karena database belum mendukung rentang tanggal. Ujian ini hanya terbuka pada ' + formatShortDate(payload.ExamDate) + '. Perbarui database terlebih dahulu.');
+        }
       } else {
         showToast(res.message, 'error');
       }
@@ -6161,7 +6273,7 @@
                 </div>
                 <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">${escapeHtml(ex.ExamTitle)}</h3>
                 <div style="font-size:12.5px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
-                  <div><i class="fa-regular fa-calendar"></i> Tanggal: <strong>${escapeHtml(ex.ExamDate)} (${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)})</strong></div>
+                  <div><i class="fa-regular fa-calendar"></i> ${isRangeExam(ex) ? 'Bebas dikerjakan' : 'Jadwal'}: <strong>${escapeHtml(formatExamSchedule(ex))}</strong></div>
                   <div><i class="fa-regular fa-clock"></i> Durasi: <strong>${ex.DurationMinutes} Menit</strong> • Jumlah: <strong>${ex.QuestionCount} Soal</strong></div>
                   <div><i class="fa-solid fa-rotate-right"></i> Percobaan: <strong>${ex.AttemptsUsed} / ${ex.MaxAttempts}</strong></div>
                   <div style="color:var(--primary-dark); font-weight:600; margin-top:4px;">${escapeHtml(ex.ScheduleMessage)}</div>
@@ -6210,7 +6322,7 @@
         <dl>
           <dt>Nama Tes</dt><dd>${escapeHtml(ex.ExamTitle || '-')} (${escapeHtml(ex.SubjectName || '-')})</dd>
           <dt>Status Tes</dt><dd>${isResume ? 'Melanjutkan Tes' : 'Tes Baru'}</dd>
-          <dt>Waktu Tes</dt><dd>${escapeHtml(ex.ExamDate || '-')}, ${escapeHtml(ex.StartTime || '')} - ${escapeHtml(ex.EndTime || '')}</dd>
+          <dt>Waktu Tes</dt><dd>${escapeHtml(formatExamSchedule(ex))}</dd>
           <dt>Alokasi Waktu Tes</dt><dd>${escapeHtml(String(ex.DurationMinutes || '-'))} Menit, ${escapeHtml(String(ex.QuestionCount || '-'))} Soal</dd>
         </dl>
         ${hasToken ? `
@@ -7179,6 +7291,7 @@
           SubjectID: ex.SubjectID,
           ClassIDs: String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean),
           ExamDate: ex.ExamDate,
+          EndDate: ex.EndDate || '',
           StartTime: ex.StartTime,
           EndTime: ex.EndTime,
           DurationMinutes: parseInt(ex.DurationMinutes, 10) || 60,
@@ -8074,7 +8187,7 @@
     function openForgotAdminPasswordModal() {
       const body = `
         <div style="font-size:12.5px; color:var(--text-muted); background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:12px;">
-          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Sekolah (atau <strong>NIP Kepala Sekolah</strong> / kode default <code>CBTPRO-ADMIN-RESET</code> jika belum diatur).
+          Masukkan <strong>Kode Pemulihan Admin</strong> yang diatur di Pengaturan Umum.
         </div>
         <div class="form-group">
           <label>Username Admin *</label>
@@ -8082,7 +8195,7 @@
         </div>
         <div class="form-group">
           <label>Kode Pemulihan Admin *</label>
-          <input type="text" id="fgtAdminCode" class="form-control" placeholder="Masukkan Kode Pemulihan / NIP Kepsek" required>
+          <input type="text" id="fgtAdminCode" class="form-control" placeholder="Masukkan kode pemulihan" required>
         </div>
         <div class="form-grid">
           <div class="form-group">
@@ -8334,7 +8447,7 @@
             ${cardUrl ? `<tr><td>Link Ujian</td><td>: <span style="word-break:break-all;">${escapeHtml(cardUrl)}</span></td></tr>` : ''}
           </table>
           ${showSign ? `<div style="margin-top:10px; text-align:right; font-size:10.5px;">
-            <div>Kepala Sekolah,</div>
+            <div>Penanggung Jawab,</div>
             <div style="height:28px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8407,7 +8520,7 @@
         </div>
         ${showSign ? `<div style="text-align:center; margin-top:26px; font-size:12px; page-break-inside:avoid;">
           <div>Mengetahui,</div>
-          <div>Kepala Sekolah</div>
+          <div>Penanggung Jawab</div>
           <div style="height:54px;"></div>
           <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
           <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -8471,7 +8584,7 @@
             <div>( ________________________ )</div>
           </div>
           ${showSign ? `<div style="text-align:center; width:240px;">
-            <div>Kepala Sekolah,</div>
+            <div>Penanggung Jawab,</div>
             <div style="height:55px;"></div>
             <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -9089,7 +9202,7 @@
       const dStart = document.getElementById('printSchedStart') ? document.getElementById('printSchedStart').value : '';
       const dEnd = document.getElementById('printSchedEnd') ? document.getElementById('printSchedEnd').value : '';
       const list = (STATE.master.exams || []).filter(ex => {
-        if (dStart && String(ex.ExamDate || '') < dStart) return false;
+        if (dStart && String(isRangeExam(ex) ? ex.EndDate : ex.ExamDate || '') < dStart) return false;
         if (dEnd && String(ex.ExamDate || '') > dEnd) return false;
         return true;
       }).sort((a, b) => String(a.ExamDate || '').localeCompare(String(b.ExamDate || '')) || String(a.StartTime || '').localeCompare(String(b.StartTime || '')));
@@ -9097,7 +9210,7 @@
       box.innerHTML = list.map(ex => `
         <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer; background:var(--bg-body); padding:6px 8px; border-radius:6px;">
           <input type="checkbox" name="printSchedChk" value="${ex.ExamID}" checked>
-          <span><strong>${escapeHtml(ex.ExamTitle)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(ex.ExamDate)} | ${escapeHtml(ex.StartTime)}-${escapeHtml(ex.EndTime)} | ${escapeHtml(ex.SubjectName)}</small></span>
+          <span><strong>${escapeHtml(ex.ExamTitle)}</strong><br><small style="color:var(--text-muted);">${escapeHtml(formatExamSchedule(ex))} | ${escapeHtml(ex.SubjectName)}</small></span>
         </label>
       `).join('');
     }
@@ -9130,7 +9243,7 @@
         <div style="display:flex; justify-content:flex-end; margin-top:32px; font-size:13px;">
           <div style="text-align:center; min-width:220px;">
             <div>${escapeHtml(s.SCHOOL_CITY || '')}${s.SCHOOL_CITY ? ', ' : ''}${new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}</div>
-            <div>Kepala Sekolah,</div><div style="height:64px;"></div>
+            <div>Penanggung Jawab,</div><div style="height:64px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>
@@ -9152,7 +9265,7 @@
             <tbody>${exams.map((ex, i) => `
               <tr>
                 <td style="border:1px solid #000; padding:7px; text-align:center;">${i + 1}</td>
-                <td style="border:1px solid #000; padding:7px;">${escapeHtml(formatIndoDayDate(ex.ExamDate))}</td>
+                <td style="border:1px solid #000; padding:7px;">${escapeHtml(formatIndoDayDate(ex.ExamDate))}${isRangeExam(ex) ? ' s.d. ' + escapeHtml(formatIndoDayDate(ex.EndDate)) : ''}</td>
                 <td style="border:1px solid #000; padding:7px; text-align:center;">${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)}</td>
                 <td style="border:1px solid #000; padding:7px;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td>
                 <td style="border:1px solid #000; padding:7px;">${escapeHtml(ex.SubjectName || '-')}</td>
@@ -9291,7 +9404,7 @@
       const signHtml = includeSign ? `
         <div style="display:flex; justify-content:flex-end; margin-top:28px; font-size:13px;">
           <div style="text-align:center; min-width:220px;">
-            <div>Kepala Sekolah,</div><div style="height:60px;"></div>
+            <div>Penanggung Jawab,</div><div style="height:60px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
           </div>
@@ -9402,7 +9515,7 @@
           ${includePrincipal ? `
           <div style="text-align:center; min-width:220px;">
             <div>Mengetahui,</div>
-            <div>Kepala Sekolah,</div>
+            <div>Penanggung Jawab,</div>
             <div style="height:64px;"></div>
             <div style="font-weight:700; text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</div>
             <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
@@ -9465,7 +9578,7 @@
           </table>
           <p>Catatan selama pelaksanaan ujian: ................................................................................................</p>
           <div style="display:flex; justify-content:${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? 'space-between' : 'flex-end'}; margin-top:40px; text-align:center; page-break-inside:avoid;">
-            ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Kepala Sekolah,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
+            ${(document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true) ? `<div style="min-width:200px;">Mengetahui,<br>Penanggung Jawab,<div style="height:64px;"></div><strong style="text-decoration:underline;">${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong><br>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>` : ''}
             <div style="min-width:200px;">Pengawas Ruang,<div style="height:64px;"></div>( ...................................... )<br>NIP. ..................................</div>
           </div>
         </div>`;
