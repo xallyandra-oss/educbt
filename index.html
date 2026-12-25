@@ -1025,6 +1025,7 @@
     body.dark-mode .q-card-box, body.dark-mode .exam-nav-panel, body.dark-mode .print-hub-tile {
       background: #1e293b !important; color: #f1f5f9 !important; border-color: #334155 !important;
     }
+    body.dark-mode #topbarSchoolTitle, body.dark-mode #topbarTeacherName { color: #cbd5e1 !important; }
     body.dark-mode .form-control, body.dark-mode input.form-control, body.dark-mode select.form-control, body.dark-mode textarea.form-control {
       background: #0f172a !important; color: #f1f5f9 !important; border-color: #475569 !important;
     }
@@ -1048,6 +1049,45 @@
     .v60-theme-dot:hover { transform: scale(1.18); }
     .v60-theme-dot.active { box-shadow: 0 0 0 2px var(--text-main); transform: scale(1.15); }
     .v60-dark-btn { border: none; background: var(--primary-light); color: var(--primary); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+
+    /* Bank naskah soal */
+    .bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+    .bank-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+    .bank-card-title { display: block; padding: 0; border: none; background: none; color: var(--text-main); font-size: 16px; font-weight: 700; line-height: 1.35; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    .bank-card-title:hover { color: var(--primary); text-decoration: underline; }
+    .bank-card-meta { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+    .bank-card-count { font-size: 13px; }
+    .bank-card-count b { font-size: 22px; margin-right: 4px; }
+    .bank-card-count.empty { color: var(--warning); }
+    .bank-card-actions { display: flex; gap: 8px; margin-top: auto; }
+    .bank-card-actions .btn:first-child { flex: 1; }
+    .empty-box { padding: 44px 20px; text-align: center; background: var(--bg-card); border: 1px dashed var(--border); border-radius: 12px; color: var(--text-muted); }
+    .empty-box p { margin-bottom: 14px; }
+    .bank-grid .empty-box { grid-column: 1 / -1; }
+    .ws-back { border: none; background: none; color: var(--primary); font-size: 13.5px; font-weight: 600; padding: 4px 0; margin-bottom: 8px; cursor: pointer; }
+    .ws-tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .ws-tabs button { padding: 11px 16px; border: none; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .ws-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); }
+    #tabQuestions[data-mode="bank"] .ws-all-only, #tabQuestions[data-mode="all"] .ws-bank-only { display: none; }
+    .q-type-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .q-type-chips button { padding: 6px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-card); color: var(--text-main); font-size: 13px; cursor: pointer; }
+    .q-type-chips button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .q-item { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 16px 18px 14px 8px; margin-bottom: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+    .q-item-no { text-align: center; font-size: 17px; font-weight: 700; }
+    .q-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; font-size: 12.5px; color: var(--text-muted); }
+    .q-item-actions { display: flex; gap: 6px; margin-left: auto; }
+    .q-item-text { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+    .q-item img { max-width: 100%; max-height: 180px; margin-top: 8px; border-radius: 6px; display: block; }
+    .q-item-opts { display: grid; gap: 4px; margin-top: 10px; font-size: 14px; }
+    .q-item-opts > div { display: flex; gap: 8px; padding: 5px 10px; border-radius: 6px; overflow-wrap: anywhere; }
+    .q-item-opts > div > span:last-child { min-width: 0; flex: 1; }
+    .q-item-opts > .key { background: var(--success-light); font-weight: 600; }
+    .q-item details { margin-top: 10px; font-size: 13.5px; }
+    .q-item summary { color: var(--primary); cursor: pointer; }
+    @media (max-width: 600px) {
+      .q-item { grid-template-columns: 32px minmax(0, 1fr); padding: 14px 12px 12px 4px; }
+      .q-item-actions { margin-left: 0; width: 100%; }
+    }
 
     .print-hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
     .print-hub-tile { background: var(--bg-card); border: 2px solid var(--border); border-radius: 16px; padding: 24px 16px; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -1261,13 +1301,7 @@
 
         <div class="nav-section-label">Manajemen Soal</div>
         <button class="nav-btn" data-tab="tabBanks" onclick="switchTeacherTab('tabBanks')">
-          <i class="fa-solid fa-folder-tree"></i> Bank Soal
-        </button>
-        <button class="nav-btn" data-tab="tabQuestions" onclick="switchTeacherTab('tabQuestions')">
-          <i class="fa-solid fa-list-check"></i> Editor & Daftar Soal
-        </button>
-        <button class="nav-btn" data-tab="tabWordImport" onclick="switchTeacherTab('tabWordImport')">
-          <i class="fa-solid fa-file-word"></i> Impor Soal Word (.docx)
+          <i class="fa-solid fa-folder-open"></i> Bank Naskah Soal
         </button>
 
         <div class="nav-section-label">Pelaksanaan & Evaluasi</div>
@@ -1329,7 +1363,7 @@
               <p>Ringkasan data master, bank soal, dan aktivitas pelaksanaan ujian sekolah.</p>
             </div>
             <div style="display:flex; gap:10px;">
-              <button class="btn btn-primary" onclick="switchTeacherTab('tabWordImport')">
+              <button class="btn btn-primary" onclick="openBankWorkspace('', 'import')">
                 <i class="fa-solid fa-file-word"></i> Impor Soal Word
               </button>
               <button class="btn btn-success" onclick="switchTeacherTab('tabExams')">
@@ -1689,66 +1723,49 @@
         <section id="tabBanks" class="teacher-tab hidden">
           <div class="page-header">
             <div class="page-title">
-              <h1>Manajemen Bank Soal</h1>
-              <p>Kelompokkan soal berdasarkan mata pelajaran, tingkat kelas, topik materi, dan tujuan pembelajaran.</p>
+              <h1>Bank Naskah Soal</h1>
+              <p id="bankSummaryText">Pilih naskah untuk mengelola soalnya.</p>
             </div>
-            <button class="btn btn-primary" onclick="openBankModal()">
-              <i class="fa-solid fa-folder-plus"></i> Buat Bank Soal Baru
-            </button>
-          </div>
-
-          <div class="card">
-            <div class="admin-only-action" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
-              <select id="filterBankSubject" class="form-control" style="max-width:240px;" onchange="renderBanksTable()">
-                <option value="">-- Semua Mata Pelajaran --</option>
-              </select>
-              <select id="filterBankGrade" class="form-control" style="max-width:200px;" onchange="renderBanksTable()">
-                <option value="">-- Semua Tingkat Kelas --</option>
-              </select>
-            </div>
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Judul Bank Soal</th>
-                    <th>Mata Pelajaran</th>
-                    <th>Tingkat Kelas</th>
-                    <th>Topik / Materi</th>
-                    <th>Tujuan Pembelajaran</th>
-                    <th>Guru Penyusun</th>
-                    <th>Jumlah Soal</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="banksTableBody"></tbody>
-              </table>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="openBankWorkspace('')"><i class="fa-solid fa-list"></i> Lihat Semua Soal</button>
+              <button class="btn btn-primary" onclick="openBankModal()"><i class="fa-solid fa-plus"></i> Buat Naskah Baru</button>
             </div>
           </div>
+          <div class="toolbar-filter">
+            <input type="search" id="searchBankInput" class="form-control" style="flex:1 1 220px;" placeholder="Cari judul, topik, atau guru" oninput="renderBanksTable()">
+            <select id="filterBankSubject" class="form-control" onchange="renderBanksTable()">
+              <option value="">-- Semua Mata Pelajaran --</option>
+            </select>
+            <select id="filterBankGrade" class="form-control" onchange="renderBanksTable()">
+              <option value="">-- Semua Tingkat Kelas --</option>
+            </select>
+          </div>
+          <div id="banksGrid" class="bank-grid"></div>
         </section>
 
-        <!-- ==================== TAB 8: EDITOR & DAFTAR SOAL ==================== -->
+        <!-- ==================== TAB 8: ISI NASKAH (SOAL, IMPOR, CETAK) ==================== -->
         <section id="tabQuestions" class="teacher-tab hidden">
+          <button type="button" class="ws-back" onclick="switchTeacherTab('tabBanks')"><i class="fa-solid fa-arrow-left"></i> Bank Naskah Soal</button>
           <div class="page-header">
             <div class="page-title">
-              <h1>Editor & Pengelolaan Butir Soal</h1>
-              <p>Mendukung Pilihan Ganda (PG), PG Kompleks (PGK), Menjodohkan, Benar/Salah, dan Essay (Koreksi Manual) beserta gambar &amp; Math Equation.</p>
+              <h1 id="wsTitle">Semua Soal</h1>
+              <p id="wsMeta"></p>
             </div>
-            <div style="display:flex; gap:10px;">
-              <button class="btn btn-success" onclick="exportQuestionsToWord()">
-                <i class="fa-solid fa-file-export"></i> Ekspor Soal ke Word (.docx)
-              </button>
-              
-              <button class="btn btn-outline" onclick="switchTeacherTab('tabWordImport')">
-                <i class="fa-solid fa-file-word"></i> Impor dari Word / Excel
-              </button>
-              <button class="btn btn-primary" onclick="openQuestionModal()">
-                <i class="fa-solid fa-plus"></i> Tambah Soal Baru
-              </button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-outline ws-bank-only" onclick="openBankModal(STATE.workBankId)"><i class="fa-solid fa-pen"></i> Ubah Naskah</button>
+              <button class="btn btn-outline ws-bank-only" onclick="launchTeacherExamPreview('BANK', STATE.workBankId)"><i class="fa-solid fa-eye"></i> Preview Siswa</button>
+              <button class="btn btn-primary" onclick="openQuestionModal()"><i class="fa-solid fa-plus"></i> Tambah Soal</button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="toolbar-filter">
+          <div class="ws-tabs">
+            <button type="button" data-pane="questions" onclick="showBankPane('questions')"><i class="fa-solid fa-list-ol"></i> Daftar Soal</button>
+            <button type="button" data-pane="import" onclick="showBankPane('import')"><i class="fa-solid fa-file-import"></i> Impor</button>
+            <button type="button" data-pane="print" class="admin-only-action" onclick="showBankPane('print')"><i class="fa-solid fa-print"></i> Cetak Naskah</button>
+          </div>
+
+          <div id="wsPane_questions" class="ws-pane">
+            <div class="toolbar-filter ws-all-only">
               <select id="filterQBank" class="form-control" onchange="loadFilteredQuestions()">
                 <option value="">-- Semua Bank Soal --</option>
               </select>
@@ -1770,71 +1787,27 @@
                 <option value="11">Kelas 11</option>
                 <option value="12">Kelas 12</option>
               </select>
-              <select id="filterQType" class="form-control" onchange="loadFilteredQuestions()">
-                <option value="">-- Semua Jenis Soal --</option>
-                <option value="PG">Pilihan Ganda (PG)</option>
-                <option value="PGK">Pilihan Ganda Kompleks (PGK)</option>
-                <option value="MENJODOHKAN">Menjodohkan</option>
-                <option value="BENAR_SALAH">Benar / Salah</option>
-                <option value="ESSAY">Essay / Uraian (Manual)</option>
-              </select>
-              <input type="text" id="filterQTopic" class="form-control" placeholder="Filter materi/topik..." oninput="loadFilteredQuestions()">
+              <input type="text" id="filterQTopic" class="form-control" placeholder="Filter materi/topik" onchange="loadFilteredQuestions()">
             </div>
-
-            <div class="table-responsive">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th style="width:50px;">No</th>
-                    <th>Bank Soal & Mapel</th>
-                    <th>Jenis</th>
-                    <th>Pertanyaan & Gambar</th>
-                    <th>Kunci Jawaban</th>
-                    <th>Bobot & Kesulitan</th>
-                    <th style="width:170px;">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="questionsTableBody">
-                  <tr><td colspan="7" style="text-align:center; padding:24px;">Pilih Bank Soal atau klik Segarkan untuk memuat butir soal.</td></tr>
-                </tbody>
-              </table>
+            <div class="toolbar-filter">
+              <input type="search" id="searchQText" class="form-control" style="flex:1 1 220px;" placeholder="Cari teks soal" oninput="renderQuestionsTable()">
+              <button class="btn btn-outline" onclick="exportQuestionsToWord()"><i class="fa-solid fa-file-word"></i> Ekspor ke Word</button>
             </div>
-          </div>
-        </section>
-
-        <!-- ==================== TAB 9: IMPOR SOAL DARI MICROSOFT WORD (.DOCX) ==================== -->
-        <section id="tabWordImport" class="teacher-tab hidden">
-          <div class="page-header">
-            <div class="page-title">
-              <h1>Impor Soal dari Microsoft Word (.docx) Beserta Gambar</h1>
-              <p>Ekstraksi otomatis teks soal, pilihan jawaban, kunci, pembahasan, dan gambar langsung ke Supabase Storage.</p>
-            </div>
-            <button class="btn btn-primary" onclick="handleDownloadWordTemplate()">
-              <i class="fa-solid fa-download"></i> Download Template Resmi Word (.docx)
-            </button>
+            <div id="qTypeChips" class="q-type-chips"></div>
+            <div id="questionsList"></div>
           </div>
 
-          <div class="card" style="background:#f0fdf4; border-color:#bbf7d0;">
-            <div class="card-header">
-              <div class="card-title"><i class="fa-solid fa-file-excel" style="color:#16a34a;"></i> Alternatif: Impor Soal dari Excel / CSV (cocok untuk memindahkan soal dari aplikasi lama)</div>
-              <button class="btn btn-outline btn-sm" onclick="downloadQuestionExcelTemplate()"><i class="fa-solid fa-download"></i> Unduh Template Excel</button>
-            </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <input type="file" id="excelQuestionFileInput" class="form-control" accept=".xlsx,.xls,.csv" style="max-width:340px;">
-              <button class="btn btn-success" onclick="handleParseQuestionExcel()"><i class="fa-solid fa-magnifying-glass"></i> Baca &amp; Validasi Excel</button>
-              <span style="font-size:12.5px; color:var(--text-muted);">Pilih Bank Soal tujuan di Langkah 1 di bawah, lalu hasilnya muncul di preview Langkah 2.</span>
-            </div>
-          </div>
-
+          <div id="wsPane_import" class="ws-pane hidden">
           <div class="card">
             <div class="card-header">
-              <div class="card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Langkah 1: Pilih Bank Soal & Unggah Dokumen Word (.docx)</div>
+              <div class="card-title"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Impor dari Word (.docx)</div>
+              <button class="btn btn-outline btn-sm" onclick="handleDownloadWordTemplate()"><i class="fa-solid fa-download"></i> Unduh Template Word</button>
             </div>
             <div class="form-grid">
-              <div class="form-group">
-                <label>Pilih Bank Soal Tujuan Impor *</label>
+              <div class="form-group ws-all-only">
+                <label>Naskah Tujuan *</label>
                 <select id="wordImportBankSelect" class="form-control" required>
-                  <option value="">-- Pilih Bank Soal Tujuan --</option>
+                  <option value="">-- Pilih Naskah Tujuan --</option>
                 </select>
               </div>
               <div class="form-group">
@@ -1847,8 +1820,20 @@
                 <i class="fa-solid fa-magnifying-glass"></i> Baca & Validasi Dokumen Word
               </button>
               <span style="font-size:12.5px; color:var(--text-muted);">
-                * Gambar di dalam dokumen Word akan otomatis diekstrak ke Supabase Storage dan ditampilkan pada tabel preview di bawah.
+                Gambar di dalam dokumen ikut diimpor. Hasilnya bisa diperiksa dulu sebelum disimpan.
               </span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-file-excel" style="color:#16a34a;"></i> Impor dari Excel / CSV</div>
+              <button class="btn btn-outline btn-sm" onclick="downloadQuestionExcelTemplate()"><i class="fa-solid fa-download"></i> Unduh Template Excel</button>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input type="file" id="excelQuestionFileInput" class="form-control" accept=".xlsx,.xls,.csv" style="max-width:340px;">
+              <button class="btn btn-success" onclick="handleParseQuestionExcel()"><i class="fa-solid fa-magnifying-glass"></i> Baca &amp; Validasi Excel</button>
+              <span style="font-size:12.5px; color:var(--text-muted);">Cocok untuk memindahkan soal dari aplikasi lama.</span>
             </div>
           </div>
 
@@ -1856,13 +1841,13 @@
           <div id="wordPreviewCard" class="card hidden">
             <div class="card-header">
               <div>
-                <div class="card-title"><i class="fa-solid fa-clipboard-check" style="color:var(--success);"></i> Langkah 2: Preview & Validasi Hasil Pembacaan Soal</div>
+                <div class="card-title"><i class="fa-solid fa-clipboard-check" style="color:var(--success);"></i> Periksa Hasil Impor</div>
                 <p id="wordPreviewSummary" style="font-size:12.5px; color:var(--text-muted); margin-top:4px;"></p>
               </div>
               <div style="display:flex; gap:10px;">
                 <button class="btn btn-outline" onclick="clearWordPreview()">Batal / Reset</button>
                 <button id="btnCommitWordImport" class="btn btn-success" onclick="handleCommitWordImport()">
-                  <i class="fa-solid fa-check-double"></i> Setujui & Simpan ke Bank Soal
+                  <i class="fa-solid fa-check-double"></i> Simpan ke Naskah
                 </button>
               </div>
             </div>
@@ -1884,6 +1869,9 @@
               </table>
             </div>
           </div>
+          </div>
+
+          <div id="wsPane_print" class="ws-pane hidden"></div>
         </section>
         <!-- ==================== TAB 10: MANAJEMEN UJIAN ==================== -->
         <section id="tabExams" class="teacher-tab hidden">
@@ -2301,7 +2289,7 @@
           </div>
 
           <div class="print-hub-grid no-print">
-            <div class="print-hub-tile" data-print-pane="panePrintPaper" onclick="selectPrintHubFeature('panePrintPaper', this); fillPaperBankOptions();">
+            <div class="print-hub-tile" data-print-pane="panePrintPaper" onclick="mountPaperPane('tabPrintAdmin'); selectPrintHubFeature('panePrintPaper', this); fillPaperBankOptions();">
               <i class="fa-solid fa-file-lines"></i>
               <div class="tile-title">Naskah Soal &amp; Kunci</div>
               <div class="tile-sub">Ujian offline, per kelompok, A4</div>
@@ -2341,7 +2329,7 @@
           <div id="panePrintPaper" class="print-hub-pane card hidden no-print">
             <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-lines" style="color:var(--primary);"></i> Naskah Soal &amp; Kunci Jawaban (Ujian Offline)</div>
             <div class="form-grid">
-              <div class="form-group"><label>Bank Soal</label><select id="ppBankSelect" class="form-control" onchange="loadPaperSourceFromBank()"><option value="">-- Pilih Bank Soal --</option></select></div>
+              <div class="form-group ws-all-only"><label>Bank Soal</label><select id="ppBankSelect" class="form-control" onchange="loadPaperSourceFromBank()"><option value="">-- Pilih Bank Soal --</option></select></div>
               <div class="form-group"><label>Kelompok Naskah (mis. Kelompok A / Paket 1)</label><input type="text" id="ppKelompok" class="form-control" placeholder="Kosongkan jika tidak perlu" oninput="renderPrintPaperPreview()"></div>
               <div class="form-group"><label>Judul Naskah</label><input id="ppTitle" class="form-control" oninput="renderPrintPaperPreview()"></div>
               <div class="form-group"><label>Mata Pelajaran</label><input id="ppSubject" class="form-control" oninput="renderPrintPaperPreview()"></div>
@@ -3356,14 +3344,12 @@
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === (tabId === 'tabQuestions' ? 'tabBanks' : tabId));
       });
 
       document.getElementById('teacherSidebar').classList.remove('open');
 
-      if (tabId === 'tabQuestions') {
-        loadFilteredQuestions();
-      } else if (tabId === 'tabMonitoring') {
+      if (tabId === 'tabMonitoring') {
         loadMonitoringData();
       }
     }
@@ -3426,15 +3412,24 @@
       // Filter Bank Soal & Impor Word
       const bankOptionsHtml = '<option value="">-- Semua Bank Soal --</option>' +
         STATE.master.banks.map(b => `<option value="${b.BankID}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName)} - Kls ${escapeHtml(b.ClassLevel)})</option>`).join('');
-      document.getElementById('filterQBank').innerHTML = bankOptionsHtml;
+      const qBankEl = document.getElementById('filterQBank');
+      const curQBank = qBankEl.value;
+      qBankEl.innerHTML = bankOptionsHtml;
+      qBankEl.value = curQBank;
+      const importBankEl = document.getElementById('wordImportBankSelect');
+      const curImportBank = importBankEl.value;
 
-      document.getElementById('wordImportBankSelect').innerHTML = '<option value="">-- Pilih Bank Soal Tujuan --</option>' +
+      importBankEl.innerHTML = '<option value="">-- Pilih Naskah Tujuan --</option>' +
         STATE.master.banks.map(b => `<option value="${b.BankID}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName)} - Kls ${escapeHtml(b.ClassLevel)})</option>`).join('');
+      importBankEl.value = curImportBank;
 
       // Filter Mata Pelajaran
       const subjOptionsHtml = '<option value="">-- Semua Mata Pelajaran --</option>' +
         STATE.master.subjects.map(s => `<option value="${s.SubjectID}">${escapeHtml(s.SubjectCode)} - ${escapeHtml(s.SubjectName)}</option>`).join('');
-      document.getElementById('filterQSubject').innerHTML = subjOptionsHtml;
+      const qSubjEl = document.getElementById('filterQSubject');
+      const curQSubj = qSubjEl.value;
+      qSubjEl.innerHTML = subjOptionsHtml;
+      qSubjEl.value = curQSubj;
       document.getElementById('analysisSubjectSelect').innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>' +
         STATE.master.subjects.map(s => `<option value="${s.SubjectID}">${escapeHtml(s.SubjectName)}</option>`).join('');
 
@@ -4004,41 +3999,112 @@
     }
 
     /* ================= CRUD 5: BANK SOAL ================= */
+    function getBankById(bankId) {
+      return (STATE.master.banks || []).find(b => String(b.BankID) === String(bankId));
+    }
+
+    function countExamsUsingBank(bankId) {
+      return (STATE.master.exams || []).filter(ex => String(ex.BankID) === String(bankId)).length;
+    }
+
     function renderBanksTable() {
-      const tbody = document.getElementById('banksTableBody');
-      const fSubj = document.getElementById('filterBankSubject') ? document.getElementById('filterBankSubject').value : '';
-      const fGrade = document.getElementById('filterBankGrade') ? document.getElementById('filterBankGrade').value : '';
-      const list = (STATE.master.banks || []).filter(b => {
+      const all = STATE.master.banks || [];
+      const fText = document.getElementById('searchBankInput').value.trim().toLowerCase();
+      const fSubj = document.getElementById('filterBankSubject').value;
+      const fGrade = document.getElementById('filterBankGrade').value;
+      const list = all.filter(b => {
         if (fSubj && String(b.SubjectID) !== String(fSubj)) return false;
         if (fGrade && String(b.ClassLevel) !== String(fGrade)) return false;
-        return true;
+        return !fText || [b.BankTitle, b.Topic, b.TeacherName, b.SubjectName].some(x => String(x || '').toLowerCase().includes(fText));
       });
-      if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px;">Belum ada Bank Soal sesuai filter.</td></tr>';
-        return;
+      const total = all.reduce((n, b) => n + (Number(b.QuestionCount) || 0), 0);
+      const empty = all.filter(b => !(Number(b.QuestionCount) > 0)).length;
+      document.getElementById('bankSummaryText').textContent = all.length
+        ? `${all.length} naskah, ${total} soal${empty ? `, ${empty} naskah belum berisi soal` : ''}`
+        : 'Kumpulkan soal per naskah, lalu pakai untuk ujian atau dicetak.';
+
+      document.getElementById('banksGrid').innerHTML = list.length ? list.map(b => {
+        const n = Number(b.QuestionCount) || 0;
+        const used = countExamsUsingBank(b.BankID);
+        return `
+          <article class="bank-card">
+            <div>
+              <button type="button" class="bank-card-title" onclick="openBankWorkspace('${b.BankID}')">${escapeHtml(b.BankTitle)}</button>
+              <div class="bank-card-meta">${escapeHtml(b.SubjectName)}, Kelas ${escapeHtml(b.ClassLevel)}</div>
+            </div>
+            <div class="bank-card-meta">
+              ${b.Topic ? `<div>Topik: ${escapeHtml(b.Topic)}</div>` : ''}
+              <div>Penyusun: ${escapeHtml(b.TeacherName || '-')}</div>
+              <div>${used ? `Dipakai di ${used} ujian` : 'Belum dipakai ujian'}</div>
+            </div>
+            <div class="bank-card-count ${n ? '' : 'empty'}">${n ? `<b>${n}</b> soal` : 'Belum ada soal'}</div>
+            <div class="bank-card-actions">
+              <button class="btn btn-primary btn-sm" onclick="openBankWorkspace('${b.BankID}')"><i class="fa-solid fa-folder-open"></i> Buka Naskah</button>
+              <button class="btn btn-outline btn-sm" onclick="launchTeacherExamPreview('BANK', '${b.BankID}')" title="Preview tampilan siswa" aria-label="Preview tampilan siswa" ${n ? '' : 'disabled'}><i class="fa-solid fa-eye"></i></button>
+              <button class="btn btn-outline btn-sm" onclick="openBankModal('${b.BankID}')" title="Ubah naskah" aria-label="Ubah naskah"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="confirmDeleteBank('${b.BankID}')" title="Hapus naskah" aria-label="Hapus naskah"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </article>`;
+      }).join('') : `
+        <div class="empty-box">
+          <p>${all.length ? 'Tidak ada naskah yang cocok dengan pencarian.' : 'Belum ada naskah soal.'}</p>
+          ${all.length ? '' : '<button class="btn btn-primary" onclick="openBankModal()"><i class="fa-solid fa-plus"></i> Buat Naskah Pertama</button>'}
+        </div>`;
+      renderBankWorkspaceHeader();
+    }
+
+    /* Halaman isi naskah. bankId kosong = semua soal lintas naskah. */
+    async function openBankWorkspace(bankId, pane = 'questions') {
+      STATE.workBankId = bankId || '';
+      STATE.questionsList = [];
+      STATE.qTypeFilter = '';
+      document.getElementById('searchQText').value = '';
+      ['filterQSubject', 'filterQClassLevel', 'filterQTopic'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('filterQBank').value = STATE.workBankId;
+      document.getElementById('wordImportBankSelect').value = STATE.workBankId;
+      document.getElementById('tabQuestions').dataset.mode = STATE.workBankId ? 'bank' : 'all';
+      clearWordPreview();
+      renderBankWorkspaceHeader();
+      document.getElementById('questionsList').innerHTML = '';
+      document.getElementById('qTypeChips').innerHTML = '';
+      switchTeacherTab('tabQuestions');
+      showBankPane(pane);
+      window.scrollTo(0, 0);
+      await loadFilteredQuestions();
+    }
+
+    function renderBankWorkspaceHeader() {
+      const b = getBankById(STATE.workBankId);
+      document.getElementById('wsTitle').textContent = b ? b.BankTitle : 'Semua Soal';
+      document.getElementById('wsMeta').textContent = b
+        ? [b.SubjectName, 'Kelas ' + b.ClassLevel, b.Topic, b.TeacherName].filter(Boolean).join(' • ')
+        : 'Cari dan kelola soal dari seluruh naskah.';
+    }
+
+    function showBankPane(pane) {
+      document.querySelectorAll('#tabQuestions .ws-pane').forEach(el => el.classList.toggle('hidden', el.id !== 'wsPane_' + pane));
+      document.querySelectorAll('#tabQuestions .ws-tabs button').forEach(el => el.classList.toggle('active', el.dataset.pane === pane));
+      if (pane === 'print') {
+        mountPaperPane('wsPane_print');
+        document.getElementById('panePrintPaper').classList.remove('hidden');
+        fillPaperBankOptions();
+        document.getElementById('ppBankSelect').value = STATE.workBankId;
+        loadPaperSourceFromBank();
       }
-      tbody.innerHTML = list.map(b => `
-        <tr>
-          <td><strong>${escapeHtml(b.BankTitle)}</strong></td>
-          <td><span class="badge badge-blue">${escapeHtml(b.SubjectName)}</span></td>
-          <td>Kelas ${escapeHtml(b.ClassLevel)}</td>
-          <td>${escapeHtml(b.Topic || '-')}</td>
-          <td style="max-width:240px; font-size:12px;">${escapeHtml(b.LearningObjective || '-')}</td>
-          <td>${escapeHtml(b.TeacherName)}</td>
-          <td><span class="badge badge-green">${b.QuestionCount || 0} Soal</span></td>
-          <td>
-            <button class="btn btn-primary btn-sm" onclick="openQuestionsOfBank('${b.BankID}')" title="Kelola Soal"><i class="fa-solid fa-list-check"></i> Soal</button>
-            <button class="btn btn-success btn-sm" onclick="launchTeacherExamPreview('BANK', '${b.BankID}')" title="Preview Tampilan Ujian Siswa"><i class="fa-solid fa-eye"></i> Preview</button>
-            <button class="btn btn-outline btn-sm" onclick="openBankModal('${b.BankID}')"><i class="fa-solid fa-pen"></i></button>
-            <button class="btn btn-danger btn-sm" onclick="confirmDeleteBank('${b.BankID}', '${escapeHtml(b.BankTitle)}')"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join('');
+    }
+
+    // Panel cetak naskah dipakai bersama oleh halaman naskah dan Pusat Cetak Ujian
+    function mountPaperPane(hostId) {
+      const pane = document.getElementById('panePrintPaper');
+      const host = document.getElementById(hostId);
+      if (pane.parentElement !== host) {
+        pane.classList.add('hidden');
+        host.appendChild(pane);
+      }
     }
 
     function openQuestionsOfBank(bankId) {
-      document.getElementById('filterQBank').value = bankId;
-      switchTeacherTab('tabQuestions');
+      openBankWorkspace(bankId);
     }
 
     function openBankModal(bankId = '') {
@@ -4056,7 +4122,7 @@
       const body = `
         <div class="form-grid">
           <div class="form-group">
-            <label>Judul Bank Soal *</label>
+            <label>Judul Naskah *</label>
             <input type="text" id="mdlBankTitle" class="form-control" value="${escapeHtml(b.BankTitle || '')}" placeholder="Contoh: Bank Soal STS IPA Kelas 7" required>
           </div>
           <div class="form-group">
@@ -4085,9 +4151,9 @@
       `;
       const footer = `
         <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
-        <button class="btn btn-primary" onclick="submitBankModal('${bankId}')"><i class="fa-solid fa-check"></i> Simpan Bank Soal</button>
+        <button class="btn btn-primary" onclick="submitBankModal('${bankId}')"><i class="fa-solid fa-check"></i> Simpan Naskah</button>
       `;
-      openUniversalModal(bankId ? 'Edit Bank Soal' : 'Buat Bank Soal Baru', body, footer);
+      openUniversalModal(bankId ? 'Ubah Naskah' : 'Buat Naskah Baru', body, footer);
     }
 
     async function submitBankModal(bankId) {
@@ -4104,14 +4170,20 @@
       if (res.success) {
         showToast(res.message, 'success');
         closeUniversalModal();
-        refreshTeacherData();
+        const before = new Set((STATE.master.banks || []).map(b => String(b.BankID)));
+        await refreshTeacherData();
+        // Naskah baru langsung dibuka supaya soal bisa segera diisi
+        const added = bankId ? [] : STATE.master.banks.filter(b => !before.has(String(b.BankID)));
+        if (added.length === 1) openBankWorkspace(added[0].BankID);
       } else {
         showToast(res.message, 'error');
       }
     }
 
-    async function confirmDeleteBank(bankId, title) {
-      if (!confirm('PERINGATAN: Menghapus Bank Soal "' + title + '" juga akan menghapus seluruh butir soal di dalamnya. Lanjutkan?')) return;
+    async function confirmDeleteBank(bankId) {
+      const b = getBankById(bankId) || {};
+      const used = countExamsUsingBank(bankId);
+      if (!confirm(`Hapus naskah "${b.BankTitle || ''}" beserta ${Number(b.QuestionCount) || 0} soal di dalamnya?${used ? `\n\nPERHATIAN: naskah ini dipakai di ${used} ujian.` : ''}\n\nTindakan ini tidak bisa dibatalkan.`)) return;
       const res = await callBackend('deleteQuestionBank', [STATE.token, bankId], 'Menghapus Bank Soal...');
       if (res.success) {
         showToast(res.message, 'success');
@@ -4125,7 +4197,7 @@
         BankID: document.getElementById('filterQBank').value,
         SubjectID: document.getElementById('filterQSubject').value,
         ClassLevel: document.getElementById('filterQClassLevel').value,
-        QuestionType: document.getElementById('filterQType').value,
+        QuestionType: '',
         Topic: document.getElementById('filterQTopic').value.trim()
       };
       const res = await callBackend('getQuestionsByFilter', [STATE.token, filters], 'Memuat daftar butir soal...');
@@ -4134,44 +4206,84 @@
       renderQuestionsTable();
     }
 
+    const Q_TYPE_NAMES = { PG: 'Pilihan Ganda', PGK: 'PG Kompleks', MENJODOHKAN: 'Menjodohkan', BENAR_SALAH: 'Benar/Salah', ESSAY: 'Uraian' };
+
+    // Soal yang sedang tampil: hasil muat dari server, disaring jenis dan teks
+    function getVisibleQuestions() {
+      const text = document.getElementById('searchQText').value.trim().toLowerCase();
+      return (STATE.questionsList || []).filter(q =>
+        (!STATE.qTypeFilter || q.QuestionType === STATE.qTypeFilter) &&
+        (!text || [q.QuestionText, q.StimulusText].some(x => String(x || '').toLowerCase().includes(text))));
+    }
+
+    function setQuestionTypeFilter(type) {
+      STATE.qTypeFilter = type;
+      renderQuestionsTable();
+    }
+
+    function renderQuestionOptionsSummary(q) {
+      const opts = Array.isArray(q.Options) ? q.Options : [];
+      if (q.QuestionType === 'ESSAY') return '';
+      if (!opts.length) {
+        const key = q.AnswerKey && typeof q.AnswerKey === 'object' ? JSON.stringify(q.AnswerKey) : String(q.AnswerKey || '-');
+        return `<div class="q-item-opts"><div class="key"><span>Kunci: ${escapeHtml(key)}</span></div></div>`;
+      }
+      const img = o => o.OptionImageURL ? `<img src="${escapeHtml(o.OptionImageURL)}" alt="Gambar opsi" style="max-height:80px;">` : '';
+      return '<div class="q-item-opts">' + opts.map(o => {
+        const isKey = String(o.IsCorrect).toUpperCase() === 'TRUE';
+        const text = `<span dir="auto">${formatRichText(o.OptionText || '')}`;
+        if (q.QuestionType === 'MENJODOHKAN') return `<div>${text} &rarr; <b>${formatRichText(o.PairText || '')}</b>${img(o)}</span></div>`;
+        if (q.QuestionType === 'BENAR_SALAH') return `<div>${text} <b>(${String(o.PairText || (isKey ? 'BENAR' : 'SALAH')).toUpperCase() === 'BENAR' ? 'Benar' : 'Salah'})</b>${img(o)}</span></div>`;
+        return `<div class="${isKey ? 'key' : ''}"><span>${escapeHtml(o.OptionLabel)}.</span>${text}${img(o)}</span>${isKey ? '<i class="fa-solid fa-check" title="Kunci jawaban" style="margin-top:4px; color:var(--success);"></i>' : ''}</div>`;
+      }).join('') + '</div>';
+    }
+
     function renderQuestionsTable() {
-      const tbody = document.getElementById('questionsTableBody');
-      if (STATE.questionsList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px;">Belum ada butir soal pada kriteria filter ini.</td></tr>';
+      const all = STATE.questionsList || [];
+      const box = document.getElementById('questionsList');
+      const counts = {};
+      all.forEach(q => { counts[q.QuestionType] = (counts[q.QuestionType] || 0) + 1; });
+      if (STATE.qTypeFilter && !counts[STATE.qTypeFilter]) STATE.qTypeFilter = '';
+      const chip = (type, label, n) => `<button type="button" class="${(STATE.qTypeFilter || '') === type ? 'active' : ''}" onclick="setQuestionTypeFilter('${type}')">${label} (${n})</button>`;
+      document.getElementById('qTypeChips').innerHTML = all.length
+        ? chip('', 'Semua', all.length) + Object.keys(Q_TYPE_NAMES).filter(t => counts[t]).map(t => chip(t, Q_TYPE_NAMES[t], counts[t])).join('')
+        : '';
+
+      const list = getVisibleQuestions();
+      if (!list.length) {
+        box.innerHTML = all.length
+          ? '<div class="empty-box">Tidak ada soal yang cocok dengan pencarian.</div>'
+          : `<div class="empty-box">
+              <p>${STATE.workBankId ? 'Naskah ini belum berisi soal.' : 'Belum ada soal pada filter ini.'}</p>
+              <button class="btn btn-primary" onclick="openQuestionModal()"><i class="fa-solid fa-plus"></i> Tambah Soal</button>
+              <button class="btn btn-outline" onclick="showBankPane('import')"><i class="fa-solid fa-file-import"></i> Impor dari Word / Excel</button>
+            </div>`;
         return;
       }
-
-      tbody.innerHTML = STATE.questionsList.map((q, idx) => {
-        const keyDisplay = typeof q.AnswerKey === 'object' ? JSON.stringify(q.AnswerKey) : String(q.AnswerKey);
-        const imgThumb = q.QuestionImageURL
-          ? `<img src="${escapeHtml(q.QuestionImageURL)}" alt="Gambar Soal" style="max-height:70px; border-radius:6px; margin-top:6px; display:block; border:1px solid var(--border);">`
-          : '';
-        return `
-          <tr>
-            <td><strong>${idx + 1}</strong></td>
-            <td>
-              <div style="font-weight:700;">${escapeHtml(q.BankTitle)}</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(q.SubjectName)} • Kls ${escapeHtml(q.ClassLevel)}</div>
-            </td>
-            <td><span class="badge badge-blue">${escapeHtml(q.QuestionType)}</span></td>
-            <td style="max-width:360px;">
-              <div dir="auto" class="${hasArabicText(q.QuestionText) ? 'arabic-text' : ''}">${formatRichText(q.QuestionText)}</div>
-              ${imgThumb}
-            </td>
-            <td><span class="badge badge-green">${escapeHtml(keyDisplay)}</span></td>
-            <td>
-              <div>Skor Maksimal: <strong>${q.Weight}</strong>${q.QuestionType === 'ESSAY' ? ' <span style="font-size:11px; color:var(--text-muted);">(dinilai manual)</span>' : ''}</div>
-              <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(q.Difficulty)}</div>
-            </td>
-            <td>
-              <button class="btn btn-outline btn-sm" onclick="openQuestionModal('${q.QuestionID}')" title="Edit Soal"><i class="fa-solid fa-pen"></i></button>
-              <button class="btn btn-outline btn-sm" onclick="openMoveQuestionModal('${q.QuestionID}')" title="Pindahkan Bank Soal"><i class="fa-solid fa-right-left"></i></button>
-              <button class="btn btn-danger btn-sm" onclick="confirmDeleteQuestion('${q.QuestionID}')" title="Hapus Soal"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-      renderMathJax(tbody);
+      box.innerHTML = list.map(q => `
+        <article class="q-item">
+          <div class="q-item-no">${all.indexOf(q) + 1}</div>
+          <div style="min-width:0;">
+            <div class="q-item-head">
+              <span class="badge badge-blue">${Q_TYPE_NAMES[q.QuestionType] || escapeHtml(q.QuestionType)}</span>
+              <span>${escapeHtml(q.Difficulty || '-')}</span>
+              <span>Bobot ${escapeHtml(String(q.Weight))}</span>
+              ${STATE.workBankId ? '' : `<span>${escapeHtml(q.BankTitle)}, ${escapeHtml(q.SubjectName)} Kelas ${escapeHtml(q.ClassLevel)}</span>`}
+              <div class="q-item-actions">
+                <button class="btn btn-outline btn-sm" onclick="openQuestionModal('${q.QuestionID}')"><i class="fa-solid fa-pen"></i> Ubah</button>
+                <button class="btn btn-outline btn-sm" onclick="openQuestionModal('', '${q.QuestionID}')" title="Salin soal" aria-label="Salin soal"><i class="fa-solid fa-copy"></i></button>
+                <button class="btn btn-outline btn-sm" onclick="openMoveQuestionModal('${q.QuestionID}')" title="Pindahkan ke naskah lain" aria-label="Pindahkan ke naskah lain"><i class="fa-solid fa-right-left"></i></button>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="confirmDeleteQuestion('${q.QuestionID}')" title="Hapus soal" aria-label="Hapus soal"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="q-item-text ${hasArabicText(q.QuestionText) ? 'arabic-text' : ''}" dir="auto">${formatRichText(q.QuestionText)}</div>
+            ${q.QuestionImageURL ? `<img src="${escapeHtml(q.QuestionImageURL)}" alt="Gambar soal">` : ''}
+            ${renderQuestionOptionsSummary(q)}
+            ${(q.StimulusText || q.StimulusImageURL) ? `<details><summary>Bacaan / stimulus</summary><div dir="auto">${formatRichText(q.StimulusText || '')}${q.StimulusImageURL ? `<img src="${escapeHtml(q.StimulusImageURL)}" alt="Gambar stimulus">` : ''}</div></details>` : ''}
+            ${q.Discussion ? `<details><summary>Pembahasan</summary><div dir="auto">${formatRichText(q.Discussion)}</div></details>` : ''}
+          </div>
+        </article>`).join('');
+      renderMathJax(box);
     }
 
     function insertFormatTag(targetId, openTag, closeTag) {
@@ -4186,7 +4298,8 @@
       updateRealtimeQuestionPreview();
     }
 
-    function openQuestionModal(questionId = '') {
+    // copyFromId: buka editor berisi salinan soal, disimpan sebagai soal baru
+    function openQuestionModal(questionId = '', copyFromId = '') {
       if (STATE.master.banks.length === 0) {
         showToast('Buat Bank Soal terlebih dahulu sebelum menambahkan butir soal.', 'warning');
         switchTeacherTab('tabBanks');
@@ -4195,7 +4308,12 @@
 
       const savedOptMode = (localStorage.getItem('CBT_PRO_PG_OPT_COUNT') === '5') ? 5 : 4;
       const defaultOptLabels = savedOptMode === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
-      const q = STATE.questionsList.find(x => x.QuestionID === questionId) || {
+      const source = STATE.questionsList.find(x => x.QuestionID === (questionId || copyFromId));
+      const q = source ? (copyFromId ? {
+        ...source,
+        QuestionID: '',
+        Options: (source.Options || []).map(o => { const c = { ...o }; delete c.OptionID; delete c.QuestionID; return c; })
+      } : source) : {
         BankID: document.getElementById('filterQBank').value || STATE.master.banks[0].BankID,
         QuestionType: 'PG',
         Difficulty: 'Sedang',
@@ -5022,7 +5140,11 @@
         '.pimg{display:block;max-height:180px;max-width:100%;margin:4px 0}',
         '.keypage{page-break-before:always}'
       ].join('\n');
-      return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(v('ppTitle')) + '</title><style>' + css + '</style></head><body>' + head + body + keyPage + '</body></html>';
+      // Muat MathJax di lembar cetak hanya bila naskah memuat rumus
+      const mathHead = /\\\(|\\\[|\$/.test(body + keyPage)
+        ? '<script>window.MathJax=' + JSON.stringify({ tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } }) + '<\/script><script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"><\/script>'
+        : '';
+      return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(v('ppTitle')) + '</title><style>' + css + '</style>' + mathHead + '</head><body>' + head + body + keyPage + '</body></html>';
     }
 
     function fillPaperBankOptions() {
@@ -5058,6 +5180,8 @@
       fr.onload = function () {
         const d = fr.contentDocument;
         const pending = Array.from((d && d.images) || []).filter(im => !im.complete).map(im => new Promise(res => { im.onload = res; im.onerror = res; }));
+        const mj = fr.contentWindow.MathJax;
+        if (mj && mj.startup && mj.startup.promise) pending.push(mj.startup.promise.catch(() => {}));
         Promise.all(pending).then(() => { fr.contentWindow.focus(); fr.contentWindow.print(); });
       };
       renderPrintPaperPreview();
@@ -7599,7 +7723,7 @@
     }
 
     async function exportQuestionsToWord() {
-      const list = STATE.questionsList || [];
+      const list = getVisibleQuestions();
       if (list.length === 0) {
         showToast('Tidak ada butir soal pada daftar saat ini untuk diekspor.', 'warning');
         return;
@@ -9897,7 +10021,7 @@
       const bGrade = document.getElementById('filterBankGrade');
       if (bGrade) {
         const prev = bGrade.value;
-        const grades = Array.from(new Set((STATE.master.classes || []).map(c => String(c.GradeLevel || '')).filter(Boolean))).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+        const grades = Array.from(new Set((STATE.master.banks || []).map(b => String(b.ClassLevel || '')).filter(Boolean))).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
         bGrade.innerHTML = '<option value="">-- Semua Tingkat Kelas --</option>' +
           grades.map(g => `<option value="${escapeHtml(g)}">Kelas ${escapeHtml(g)}</option>`).join('');
         bGrade.value = prev;
