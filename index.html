@@ -3548,7 +3548,7 @@
       }
       const lbFileInput = document.getElementById('setLoginBannerFile');
       if (lbFileInput && lbFileInput.files && lbFileInput.files[0]) {
-        payload.LOGIN_BANNER_IMAGE = await uploadImageToSupabaseStorage(lbFileInput.files[0], 'login_banner_');
+        payload.LOGIN_BANNER_IMAGE = await uploadBinaryToSupabase(new Uint8Array(await lbFileInput.files[0].arrayBuffer()), lbFileInput.files[0].type || 'image/png', 'login_banner_');
       }
       const lhFileInput = document.getElementById('setLetterheadFileInput');
       if (lhFileInput && lhFileInput.files && lhFileInput.files[0]) {
