@@ -2865,14 +2865,17 @@
     async function uploadBinaryToSupabase(uint8Arr, mimeType = 'image/png', prefix = 'img_') {
       const cfg = getSupabaseConfig();
       const ext = /png/i.test(mimeType) ? 'png' : (/gif/i.test(mimeType) ? 'gif' : (/webp/i.test(mimeType) ? 'webp' : 'jpg'));
-      const fname = `${prefix}${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
+      // Server memberi nama file yang boleh diunggah. Database lama belum mengenal izin ini.
+      const ticket = await callSupabaseRpc('createUploadTicket', [STATE.token, { Prefix: prefix, Ext: ext }]);
+      const isOldDb = ticket && !ticket.success && /Action tidak dikenali/.test(ticket.message || '');
+      if (!isOldDb && !(ticket && ticket.success)) throw new Error((ticket && ticket.message) || 'Izin unggah gambar gagal dibuat.');
+      const fname = isOldDb ? `${prefix}${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}` : ticket.fileName;
       const resp = await fetch(`${cfg.url}/storage/v1/object/${cfg.bucket}/${fname}`, {
         method: 'POST',
         headers: {
           'apikey': cfg.key,
           'Authorization': `Bearer ${cfg.key}`,
-          'Content-Type': mimeType || 'image/png',
-          'x-upsert': 'true'
+          'Content-Type': mimeType || 'image/png'
         },
         body: new Blob([uint8Arr], { type: mimeType || 'image/png' })
       });
