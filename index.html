@@ -7,7 +7,7 @@
   <!-- Google Fonts & FontAwesome Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Balinese:wght@400;700&family=Noto+Sans+Batak&family=Noto+Sans+Buginese&family=Noto+Sans+Javanese:wght@400;700&family=Noto+Sans+Rejang&family=Noto+Sans+Sundanese:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Balinese:wght@400;700&family=Noto+Sans+Batak&family=Noto+Sans+Buginese&family=Noto+Sans+Javanese:wght@400;700&family=Noto+Sans+Rejang&family=Noto+Sans+Sundanese:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <!-- SheetJS (xlsx) untuk Impor & Ekspor Excel Murni di Client-Side -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -556,115 +556,288 @@
     }
 
     /* ================= HALAMAN UJIAN SISWA (FOCUS MODE TANPA SIDEBAR) ================= */
+    /* Gaya ANBK untuk semua layar siswa. :where() menjaga spesifisitas nol agar font ikon & rumus tidak tertimpa. */
+    :where(.anbk, .anbk *) { font-family: 'Poppins', 'Inter', sans-serif; }
+    mjx-c { font-family: inherit; } /* aturan font global di atas menimpa font rumus MathJax */
+    .anbk { --primary: #0d6efd; --primary-dark: #326698; --primary-light: #e7f1ff; --anbk-head: #326698; }
+    body.dark-mode .anbk { --primary-light: rgba(13, 110, 253, 0.22); }
+    .anbk-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 4vw;
+      color: #fff;
+    }
+    .anbk-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .anbk-brand img { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: #fff; padding: 6px; object-fit: contain; }
+    .anbk-brand strong { display: block; font-size: 19px; font-weight: 600; line-height: 1.3; }
+    .anbk-brand span { font-size: 14px; }
+    .anbk-user { display: flex; align-items: center; gap: 10px; text-align: right; font-size: 15px; }
+    .anbk-user small { display: block; font-size: 12px; }
+    .anbk-user-icon { flex-shrink: 0; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #74b2ff; color: #1f4668; font-size: 18px; }
+    .anbk-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 18px;
+      border: none;
+      border-radius: 999px;
+      background: #0d6efd;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .anbk-pill:hover:not(:disabled) { filter: brightness(0.92); }
+    .anbk-pill:disabled { opacity: 0.55; cursor: not-allowed; }
+    .anbk-pill:focus-visible, .q-num-btn:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; }
+    .anbk-pill.red { background: #dc3545; }
+    .anbk-pill.green { background: #198754; }
+    .anbk-pill.yellow { background: #ffc107; color: #212529; }
+    .anbk-pill.ghost { background: transparent; color: var(--text-main); border: 1px solid var(--text-muted); }
+
+    /* Kartu "Konfirmasi Tes" (sebelum mulai dan sebelum selesai) */
+    .anbk-confirm {
+      width: 100%;
+      max-width: 562px;
+      margin: auto;
+      padding: 36px 50px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      font-size: 17px;
+    }
+    .anbk-confirm h2 { font-size: 32px; font-weight: 400; margin-bottom: 24px; }
+    .anbk-confirm dt { font-size: 13px; font-weight: 600; }
+    .anbk-confirm dd { font-size: 18px; padding: 4px 0; margin-bottom: 16px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+    .anbk-confirm .note { font-size: 13px; color: var(--text-muted); margin: 4px 0 18px; }
+    .anbk-confirm .anbk-pill { min-height: 46px; }
+    .anbk-confirm mark { padding: 2px 6px; color: #fff; white-space: nowrap; }
+    .anbk-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+    #mdlStudentExamToken { text-transform: uppercase; font-weight: 600; letter-spacing: 3px; text-align: center; font-size: 18px; margin: 6px 0 16px; }
+
+    /* Layar siswa: pilih ujian, konfirmasi, reviu */
+    .student-shell { min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 2px, transparent 2.5px) 0 0 / 62px 62px, linear-gradient(135deg, #326698, #4a7fb9); }
+    .student-shell .anbk-header { background: linear-gradient(135deg, #326698, #4a7fb9); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18); position: sticky; top: 0; z-index: 100; }
+    .student-shell[data-screen="confirm"] { background: var(--bg-body); }
+    .student-shell[data-screen="confirm"] .anbk-header { position: relative; padding-bottom: 60px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='195'%3E%3Cpath fill='%232577b8' d='M0 0h290l70 195H95L0 130z'/%3E%3Cpath fill='%232e84c8' d='M100 0h460L245 152z'/%3E%3C/svg%3E") left top no-repeat, #326698; box-shadow: none; }
+    .student-screen { display: none; flex: 1; width: 100%; }
+    .student-shell[data-screen="home"] #studentScreenHome,
+    .student-shell[data-screen="review"] #studentScreenReview { display: block; }
+    .student-shell[data-screen="confirm"] #studentScreenConfirm { display: flex; padding: 24px 16px; }
+    .student-shell:not([data-screen="home"]) .anbk-home-actions { display: none; }
+    .anbk-home-actions { display: flex; gap: 8px; }
+    .anbk-home-actions button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 15px; cursor: pointer; }
+    .anbk-panel { max-width: 1140px; margin: 0 auto; min-height: calc(100vh - 100px); padding: 36px 4vw 80px; background: var(--bg-card); }
+    .anbk-panel-icon { width: 92px; height: 92px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(135deg, #326698, #4a7fb9); color: #fff; font-size: 38px; box-shadow: 0 10px 26px rgba(50, 102, 152, 0.3); }
+    .anbk-panel-title { text-align: center; font-size: 28px; font-weight: 600; line-height: 1.3; }
+    .anbk-panel-sub { text-align: center; font-size: 15px; color: var(--text-muted); margin: 4px 0 28px; }
+    .anbk-panel h3.section { font-size: 18px; font-weight: 600; margin: 36px 0 12px; }
+    #studentAvailableExamsContainer { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 16px; }
+    .student-exam-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 20px; border: 2px solid var(--border); border-radius: 14px; }
+    .student-exam-card .anbk-pill { width: 100%; }
+
+    /* Reviu hasil */
+    .review-subject { display: table; margin: 12px auto 28px; padding: 10px 28px; border: 2px solid #bccbe0; border-radius: 999px; background: #e8edf5; color: #326698; font-size: 17px; font-weight: 600; text-align: center; }
+    .review-row { display: grid; grid-template-columns: 72px minmax(0, 3fr) minmax(0, 4fr); border-bottom: 1px solid var(--border); }
+    .review-row > * { padding: 10px; }
+    .review-row.head { background: linear-gradient(135deg, #326698, #4a7fb9); color: #fff; font-size: 16px; font-weight: 600; text-align: center; border-radius: 16px 16px 0 0; }
+    .review-row.head > * { padding: 20px 8px; }
+    .review-no { text-align: center; font-size: 17px; font-weight: 600; color: #326698; border-right: 3px solid #326698; }
+    body.dark-mode .review-no { color: #8fbdf0; }
+    .review-ans { padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; border-left: 5px solid #17a2b8; background: rgba(23, 162, 184, 0.08); font-size: 15px; overflow-wrap: anywhere; }
+    .review-ans.ok { border-color: #28a745; background: rgba(40, 167, 69, 0.08); }
+    .review-ans.bad { border-color: #dc3545; background: rgba(220, 53, 69, 0.08); }
+    .review-ans.empty { color: var(--text-muted); }
+    .review-more { grid-column: 2 / -1; font-size: 14px; }
+    .review-more summary { cursor: pointer; color: var(--primary); }
+    .review-more > div { padding-top: 10px; overflow-wrap: anywhere; }
+    .review-more img { max-width: 100%; }
+
+    /* Halaman pengerjaan soal */
     .exam-runner-wrapper {
-      min-height: 100vh;
-      background: #e2e8f0;
+      position: relative;
+      height: 100vh;
+      min-height: 620px;
+      background: var(--bg-body);
       display: flex;
       flex-direction: column;
     }
-    .exam-header {
-      background: var(--primary-dark);
-      color: #fff;
-      padding: 12px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: var(--shadow-md);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .exam-timer-box {
-      background: #dc2626;
-      color: #fff;
-      padding: 8px 18px;
-      border-radius: 10px;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.4);
-    }
-    .exam-body {
-      flex: 1;
-      max-width: 1320px;
-      width: 100%;
-      margin: 20px auto;
-      padding: 0 18px;
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 20px;
-      align-items: start;
-    }
+    .exam-runner-wrapper::before { content: ''; position: absolute; inset: 0 0 auto; height: 195px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='195'%3E%3Cpath fill='%232577b8' d='M0 0h290l70 195H95L0 130z'/%3E%3Cpath fill='%232e84c8' d='M100 0h460L245 152z'/%3E%3C/svg%3E") left top no-repeat, #326698; }
+    #cheatWarningBadge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; }
+    .exam-body { position: relative; flex: 1; min-height: 0; padding: 0 3.3vw 28px; }
     .question-stage {
-      background: #fff;
-      border-radius: 14px;
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
-    .question-nav-panel {
-      background: #fff;
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--border);
-      position: sticky;
-      top: 86px;
+    .exam-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin: 0 3.4vw;
+      padding: 18px 0 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 16px;
     }
-    .q-number-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin: 14px 0;
+    #runnerQNumberBadge { font-size: 21px; line-height: 1.6; }
+    #runnerQNumberBadge b { font-weight: 600; }
+    #runnerQNumberBadge small { font-size: 14px; color: var(--text-muted); }
+    .exam-zoom-controls { display: flex; align-items: center; gap: 2px; }
+    .exam-zoom-controls button { min-width: 36px; height: 36px; border: none; border-radius: 6px; background: none; color: var(--text-main); line-height: 1; cursor: pointer; }
+    .exam-zoom-controls button.active { background: var(--primary-light); color: var(--primary); }
+    .exam-toolbar-right { text-align: right; }
+    .exam-toolbar-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 6px; }
+    .exam-toolbar-pills .anbk-pill { min-height: 36px; padding: 4px 14px; font-size: 14px; white-space: nowrap; }
+    .exam-timer-box { cursor: default; font-variant-numeric: tabular-nums; }
+    .exam-timer-box #runnerCountdownText { font-weight: 600; }
+    .anbk-pill.exam-timer-box.low-time { background: #dc3545; border-color: #dc3545; color: #fff; }
+    .exam-frame {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin: 14px 3.4vw 0;
+      border: 2px solid var(--border);
+      border-top-width: 12px;
+      overflow: hidden;
     }
-    .q-num-btn {
-      height: 40px;
-      border-radius: 8px;
-      border: 2px solid #cbd5e1;
-      background: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .q-num-btn.answered {
-      background: var(--success);
-      border-color: var(--success);
-      color: #fff;
-    }
-    .q-num-btn.doubt {
-      background: var(--warning);
-      border-color: var(--warning);
-      color: #fff;
-    }
-    .q-num-btn.current {
-      outline: 3px solid var(--primary);
-      outline-offset: 1px;
-    }
+    .exam-watermark { position: absolute; right: -30px; top: 10px; width: 300px; max-height: 340px; object-fit: contain; opacity: 0.05; filter: grayscale(1); pointer-events: none; }
+    .exam-split { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
+    .exam-col { min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 24px; }
+    .exam-split:not(.two-col) #runnerStimulusBox { display: none; }
+    .exam-split.two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .exam-split.two-col .exam-question-content { border-left: 6px dotted var(--border); }
+    #runnerStimulusBox { font-size: 1.15em; line-height: 1.7; }
+    #runnerQTypeBadge { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+    #runnerQuestionText { line-height: 1.7; margin-bottom: 18px; white-space: pre-line; }
 
+    /* Pilihan jawaban */
     .option-choice-card {
+      position: relative;
       display: flex;
       align-items: flex-start;
-      gap: 12px;
-      padding: 14px 16px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 12px;
+      gap: 18px;
+      padding: 10px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      font-size: 1.15em;
+      line-height: 1.6;
       cursor: pointer;
-      transition: all 0.15s;
     }
-    .option-choice-card:hover {
-      border-color: var(--primary);
-      background: #f8fafc;
+    @media (hover: hover) { .option-choice-card:hover { background: var(--bg-body); } }
+    .option-choice-card.selected { background: var(--primary-light); }
+    .option-choice-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .option-mark { flex: 0 0 28px; height: 28px; border: 2px solid #8d99a6; border-radius: 50%; background: var(--bg-card); }
+    .option-choice-card.selected .option-mark { border-color: #0d6efd; background: #0d6efd; box-shadow: inset 0 0 0 5px var(--bg-card); }
+    .option-choice-card.multi .option-mark { border-radius: 6px; }
+    .option-choice-card input:focus-visible + .option-mark { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .option-content { flex: 1; min-width: 0; padding-top: 1px; }
+
+    /* Tabel Benar / Salah */
+    .bs-table { width: 100%; border-collapse: collapse; font-size: 1.1em; }
+    .bs-table th { padding: 10px 6px; font-size: 13px; background: var(--bg-body); border: 1px solid var(--border); }
+    .bs-table td { padding: 10px 12px; border: 1px solid var(--border); vertical-align: middle; overflow-wrap: anywhere; }
+    .bs-table .bs-no { width: 44px; text-align: center; font-weight: 600; }
+    .bs-table .bs-pick { width: 84px; padding: 0; text-align: center; }
+    .bs-table .bs-pick label { display: flex; align-items: center; justify-content: center; min-height: 52px; cursor: pointer; }
+    .bs-table .bs-pick input { width: 22px; height: 22px; accent-color: #0d6efd; cursor: pointer; }
+
+    .exam-footer { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 10px; margin: 14px 3.4vw 0; padding: 16px 0 22px; border-top: 1px solid var(--border); }
+    .exam-footer .anbk-pill { width: 100%; max-width: 225px; font-size: 16px; white-space: nowrap; }
+    .exam-footer input { width: 18px; height: 18px; accent-color: #212529; cursor: pointer; }
+
+    /* Popup Daftar Soal dan layar konfirmasi selesai */
+    .exam-drawer { position: fixed; inset: 0; z-index: 200; display: none; padding: 16px; background: rgba(0, 0, 0, 0.5); }
+    .exam-drawer.open { display: flex; }
+    .question-nav-panel { width: 100%; max-width: 625px; max-height: 90vh; margin: auto; display: flex; flex-direction: column; background: var(--bg-card); border-radius: 12px; overflow: hidden; }
+    .exam-drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #dde5e8; color: #212529; font-size: 22px; font-weight: 500; }
+    .exam-drawer-close { width: 40px; height: 40px; border: none; background: none; color: inherit; font-size: 18px; cursor: pointer; }
+    .exam-drawer-body { padding: 30px 24px 24px; overflow-y: auto; text-align: center; }
+    .q-number-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .q-num-btn { width: 42px; height: 42px; border: 1px solid var(--text-main); border-radius: 4px; background: var(--bg-card); color: var(--text-main); font-size: 15px; cursor: pointer; }
+    .q-num-btn.answered { background: #198754; border-color: #198754; color: #fff; }
+    .q-num-btn.doubt { background: #ffc107; border-color: #ffc107; color: #212529; }
+    .q-num-btn.current { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+    .exam-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .exam-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .exam-legend i { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--text-main); }
+    .exam-legend i.current { background: #0d6efd; border-color: #0d6efd; }
+    .exam-legend i.answered { background: #198754; border-color: #198754; }
+    .exam-legend i.doubt { background: #ffc107; border-color: #ffc107; }
+    .exam-finish-screen { position: fixed; inset: 0; z-index: 300; display: none; padding: 16px; overflow-y: auto; background: linear-gradient(#326698 190px, var(--bg-body) 190px); }
+    .exam-finish-screen.open { display: flex; }
+    .finish-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; text-align: center; font-size: 13px; color: var(--text-muted); }
+    .finish-counts b { display: block; font-size: 24px; font-weight: 600; color: var(--text-main); }
+
+    /* Elemen melayang tidak boleh menutupi tombol ujian */
+    #examRunnerView:not(.hidden) ~ .v60-theme-bar,
+    #studentDashboardView[data-screen="confirm"]:not(.hidden) ~ .v60-theme-bar,
+    #studentDashboardView:not(.hidden) ~ .v60-theme-bar .v60-theme-dot { display: none; }
+    #examRunnerView:not(.hidden) ~ #v60HiddenCamVideo { bottom: 10px !important; }
+    #examRunnerView:not(.hidden) ~ #v60CamFallbackBox { bottom: 100px !important; }
+
+    @media (max-width: 900px) {
+      .anbk-header { padding: 12px 14px; gap: 10px; }
+      .anbk-brand { gap: 10px; }
+      .anbk-brand img { width: 44px; height: 44px; padding: 4px; }
+      .anbk-brand strong { font-size: 14px; }
+      .anbk-brand span { font-size: 11.5px; }
+      .anbk-user { font-size: 12.5px; }
+      .anbk-user small { font-size: 11px; }
+      .anbk-user-icon { display: none; }
+      .student-shell[data-screen="confirm"] .anbk-header { padding-bottom: 40px; }
+      .student-shell[data-screen="confirm"] #studentScreenConfirm { padding: 24px 14px; }
+      .anbk-confirm { padding: 28px 22px; font-size: 15px; }
+      .anbk-confirm h2 { font-size: 25px; margin-bottom: 18px; }
+      .anbk-confirm dd { font-size: 16px; margin-bottom: 12px; }
+      .anbk-panel { padding: 28px 14px 80px; }
+      .anbk-panel-icon { width: 72px; height: 72px; font-size: 30px; }
+      .anbk-panel-title { font-size: 22px; }
+      .review-subject { font-size: 14px; padding: 8px 18px; }
+      .review-row { grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr); }
+      .review-row > * { padding: 8px 5px; }
+      .review-row.head { font-size: 13px; }
+      .review-row.head > * { padding: 14px 4px; }
+      .review-ans { padding: 8px 10px; font-size: 14px; }
+
+      /* Di layar kecil halaman digulir biasa; bilah atas dan tombol bawah tetap menempel */
+      .exam-runner-wrapper { height: auto; min-height: 100vh; }
+      .exam-body { display: flex; padding: 0 0 0; }
+      .question-stage { flex: 1; min-width: 0; height: auto; border-radius: 12px 12px 0 0; box-shadow: none; }
+      .exam-toolbar { position: sticky; top: 0; z-index: 50; flex-wrap: wrap; margin: 0; padding: 10px 12px; background: var(--bg-card); border-radius: 12px 12px 0 0; }
+      .exam-toolbar > div:first-child { display: flex; align-items: center; justify-content: space-between; flex: 1 1 100%; }
+      .exam-toolbar-right { flex: 1 1 100%; text-align: left; }
+      .exam-toolbar-pills { justify-content: space-between; margin-bottom: 0; }
+      .exam-toolbar-pills .anbk-pill { padding: 4px 11px; font-size: 13px; }
+      #runnerQNumberBadge { font-size: 17px; }
+      .exam-zoom-controls span { display: none; }
+      #runnerExamTitle { display: none; }
+      .exam-frame { margin: 0; border: none; overflow: visible; }
+      .exam-watermark { display: none; }
+      .exam-split, .exam-split.two-col { height: auto; grid-template-columns: minmax(0, 1fr); }
+      .exam-col { overflow: visible; padding: 14px; }
+      .exam-split.two-col .exam-question-content { border-left: none; border-top: 5px dotted var(--border); }
+      .option-choice-card { gap: 12px; padding: 10px 6px; }
+      .bs-table td { padding: 8px; }
+      .bs-table .bs-no { width: 32px; }
+      .bs-table .bs-pick { width: 62px; }
+      .exam-footer { position: sticky; bottom: 0; z-index: 60; margin: 0; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); gap: 8px; background: var(--bg-card); }
+      .exam-footer .anbk-pill { min-height: 46px; padding: 0 4px; font-size: 13.5px; gap: 6px; }
+      .exam-drawer-body { padding: 22px 14px 18px; }
+      #examRunnerView:not(.hidden) ~ #v60HiddenCamVideo { bottom: 78px !important; }
+      #examRunnerView:not(.hidden) ~ #v60CamFallbackBox { bottom: 78px !important; }
     }
-    .option-choice-card.selected {
-      border-color: var(--primary);
-      background: var(--primary-light);
+    @media (max-width: 600px) {
+      .exam-footer .long, .exam-toolbar .long { display: none; }
+      .student-shell[data-screen="home"] #studentProfileBadge { display: none; }
     }
     .q-image-preview {
       max-width: 100%;
@@ -681,8 +854,6 @@
       .sidebar.open { transform: translateX(0); }
       .main-area { margin-left: 0; }
       .menu-toggle { display: block; }
-      .exam-body { grid-template-columns: 1fr; }
-      .question-nav-panel { position: static; }
     }
 
     .print-card-grid {
@@ -748,7 +919,8 @@
       -webkit-user-select: text;
       user-select: text;
     }
-    body.exam-focus-mode.privacy-blur #examRunnerView .exam-body {
+    body.exam-focus-mode.privacy-blur #examRunnerView .exam-body,
+    body.exam-focus-mode.privacy-blur #examRunnerView .question-nav-panel {
       filter: blur(14px);
       pointer-events: none;
       transition: filter 0.15s ease;
@@ -921,31 +1093,10 @@
       #topbarSchoolTitle { font-size: 14px !important; max-width: calc(100vw - 120px); }
       .topbar-user { flex: 1 1 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
       .user-badge { font-size: 11.5px !important; padding: 4px 10px !important; max-width: 65%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      #studentDashboardView .topbar > div { min-width: 0; max-width: 100%; }
-      #studentDashboardView .topbar > div:first-child { flex: 1 1 100%; }
-      #studentDashboardView .topbar > div:last-child { flex: 1 1 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.18); }
-      #studentProfileBadge { max-width: 68%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px !important; padding: 4px 10px !important; }
-      .exam-header { padding: 10px 14px !important; gap: 8px !important; }
-      .exam-header > div:first-child { flex: 1 1 100%; min-width: 0; }
-      #runnerExamTitle { font-size: 14px !important; line-height: 1.3; word-break: break-word; }
-      #runnerStudentIdentity { font-size: 11.5px !important; word-break: break-word; }
-      .exam-header > div:last-child { flex: 1 1 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px !important; }
-      .exam-timer-box { font-size: 15px !important; padding: 6px 12px !important; }
       .page-header { flex-direction: column; align-items: flex-start !important; gap: 10px; }
       .content-container { padding: 14px !important; }
     }
 
-    body.dark-mode #studentDashboardView .topbar {
-      background: var(--primary-dark) !important;
-      color: #fff !important;
-    }
-    body.dark-mode .student-welcome-banner {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary)) !important;
-      color: #fff !important;
-    }
-    body.dark-mode .option-choice-card:hover {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
     @media print { .v60-theme-bar { display: none !important; } }
 
 
@@ -955,25 +1106,6 @@
       word-break: break-word;
     }
     .question-stage img { max-width: 100%; height: auto; }
-    .exam-zoom-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(255,255,255,0.14);
-      padding: 4px 6px;
-      border-radius: 8px;
-    }
-    .exam-zoom-controls button {
-      background: rgba(255,255,255,0.2);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .exam-zoom-controls button:hover { background: rgba(255,255,255,0.32); }
     .settings-group-box {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -2367,43 +2499,34 @@
   <!-- =====================================================================
        3. VIEW: DASHBOARD SISWA
        ===================================================================== -->
-  <div id="studentDashboardView" class="hidden" style="min-height:100vh; background:var(--bg-body);">
-    <header class="topbar" style="background:var(--primary-dark); color:#fff; border:none;">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <img id="studentTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo" style="width:38px; height:38px; border-radius:8px; background:#fff; padding:3px;">
+  <div id="studentDashboardView" class="anbk student-shell hidden" data-screen="home">
+    <header class="anbk-header">
+      <div class="anbk-brand">
+        <img id="studentTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo sekolah">
         <div>
-          <div id="studentTopSchool" style="font-weight:800; font-size:15px;">CBT PRO SEKOLAH</div>
-          <div id="studentTopSub" style="font-size:11.5px; color:rgba(255,255,255,0.82);">Portal Peserta Ujian &bull; CBT Pro v6.0</div>
+          <strong id="studentTopSchool">CBT PRO SEKOLAH</strong>
+          <span>APLIKASI UJIAN &bull; <span id="studentTopSub"></span></span>
         </div>
       </div>
-      <div style="display:flex; align-items:center; gap:12px;">
-        <span id="studentProfileBadge" style="background:rgba(255,255,255,0.15); padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600;"></span>
-        <button class="btn btn-outline btn-sm" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.3);" onclick="loadStudentDashboard()">
-          <i class="fa-solid fa-rotate"></i>
-        </button>
-        <button class="btn btn-danger btn-sm" onclick="handleLogout()">
-          <i class="fa-solid fa-power-off"></i> Keluar
-        </button>
+      <div class="anbk-user">
+        <div id="studentProfileBadge"></div>
+        <span class="anbk-user-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+        <div class="anbk-home-actions">
+          <button type="button" onclick="loadStudentDashboard()" title="Muat ulang" aria-label="Muat ulang"><i class="fa-solid fa-rotate"></i></button>
+          <button type="button" onclick="handleLogout()" title="Keluar" aria-label="Keluar"><i class="fa-solid fa-power-off"></i></button>
+        </div>
       </div>
     </header>
 
-    <div class="content-container" style="max-width:1140px;">
-      <div class="card student-welcome-banner" style="background:linear-gradient(135deg, var(--primary-dark), var(--primary)); color:#fff; border:none;">
-        <h2 id="studentWelcomeTitle" style="font-size:20px; font-weight:800; margin-bottom:4px;">Selamat Datang, Peserta!</h2>
-        <p id="studentWelcomeMeta" style="font-size:13.5px; color:rgba(255,255,255,0.88);">Pastikan koneksi internet stabil dan periksa jadwal ujian yang tersedia untuk kelas Anda di bawah ini.</p>
-      </div>
+    <!-- Pilih ujian -->
+    <main id="studentScreenHome" class="student-screen">
+      <div class="anbk-panel">
+        <div class="anbk-panel-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h2 id="studentWelcomeTitle" class="anbk-panel-title">Selamat Datang, Peserta!</h2>
+        <p id="studentWelcomeMeta" class="anbk-panel-sub">Pilih ujian untuk memulai</p>
+        <div id="studentAvailableExamsContainer"></div>
 
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><i class="fa-solid fa-laptop-code" style="color:var(--primary);"></i> Daftar Ujian Tersedia Untuk Kelas Anda</div>
-        </div>
-        <div id="studentAvailableExamsContainer" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color:var(--secondary);"></i> Riwayat Ujian yang Telah Dikerjakan</div>
-        </div>
+        <h3 class="section">Riwayat Ujian</h3>
         <div class="table-responsive">
           <table class="data-table">
             <thead>
@@ -2414,94 +2537,122 @@
                 <th>Benar / Salah</th>
                 <th>Nilai Akhir</th>
                 <th>Status</th>
-                <th>Pembahasan</th>
+                <th>Reviu</th>
               </tr>
             </thead>
             <tbody id="studentHistoryTableBody"></tbody>
           </table>
         </div>
       </div>
-    </div>
+    </main>
+
+    <!-- Konfirmasi Tes sebelum mulai -->
+    <main id="studentScreenConfirm" class="student-screen">
+      <div class="anbk-confirm" id="studentConfirmCard"></div>
+    </main>
+
+    <!-- Reviu hasil ujian -->
+    <main id="studentScreenReview" class="student-screen">
+      <div class="anbk-panel" id="studentReviewPanel"></div>
+    </main>
   </div>
 
   <!-- =====================================================================
        4. VIEW: RUANG PENGERJAAN UJIAN SISWA (FOCUS MODE TANPA SIDEBAR)
        ===================================================================== -->
-  <div id="examRunnerView" class="exam-runner-wrapper hidden">
-    <header class="exam-header">
-      <div>
-        <div id="runnerExamTitle" style="font-size:16px; font-weight:800;">UJIAN SEKOLAH</div>
-        <div id="runnerStudentIdentity" style="font-size:12px; color:rgba(255,255,255,0.85);">Peserta: -</div>
+  <div id="examRunnerView" class="anbk exam-runner-wrapper hidden">
+    <header class="anbk-header">
+      <div class="anbk-brand">
+        <img id="runnerTopLogo" src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Logo sekolah">
+        <div>
+          <strong id="runnerTopSchool">CBT PRO SEKOLAH</strong>
+          <span>APLIKASI UJIAN</span>
+        </div>
       </div>
-      <div style="display:flex; align-items:center; gap:14px;">
-        <div class="exam-zoom-controls" title="Perbesar / Perkecil Teks Soal">
-          <button type="button" onclick="adjustExamQuestionZoom(-10)" title="Perkecil Teks">A-</button>
-          <button type="button" id="examZoomPctLabel" onclick="adjustExamQuestionZoom(0)" title="Reset 100%">100%</button>
-          <button type="button" onclick="adjustExamQuestionZoom(10)" title="Perbesar Teks">A+</button>
+      <div class="anbk-user">
+        <div>
+          <div id="runnerStudentIdentity">-</div>
+          <small id="autoSaveIndicator"><i class="fa-solid fa-circle-check"></i> Jawaban Tersimpan Otomatis</small>
+          <div id="cheatWarningBadge" class="hidden">
+            <i class="fa-solid fa-triangle-exclamation"></i> Peringatan Pindah Tab: <span id="cheatBadgeCount">0</span>x
+          </div>
         </div>
-        <div id="cheatWarningBadge" class="hidden" style="font-size:12px; background:#fef3c7; color:#92400e; font-weight:700; padding:6px 12px; border-radius:8px;">
-          <i class="fa-solid fa-triangle-exclamation"></i> Peringatan Pindah Tab: <span id="cheatBadgeCount">0</span>x
-        </div>
-        <div id="autoSaveIndicator" style="font-size:12px; background:rgba(255,255,255,0.14); padding:6px 12px; border-radius:8px;">
-          <i class="fa-solid fa-circle-check"></i> Jawaban Tersimpan Otomatis
-        </div>
-        <div class="exam-timer-box">
-          <i class="fa-regular fa-clock"></i>
-          <span id="runnerCountdownText">00:00:00</span>
-        </div>
+        <span class="anbk-user-icon"><i class="fa-solid fa-graduation-cap"></i></span>
       </div>
     </header>
 
     <div class="exam-body">
-      <!-- Panggung Soal Aktif -->
       <div class="question-stage">
-        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px;">
+        <div class="exam-toolbar">
           <div>
-            <span class="badge badge-blue" id="runnerQNumberBadge" style="font-size:14px; padding:6px 14px;">SOAL NO. 1</span>
-            <span class="badge badge-gray" id="runnerQTypeBadge" style="margin-left:8px;">PILIHAN GANDA</span>
+            <div id="runnerQNumberBadge">Soal nomor <b>1</b></div>
+            <div class="exam-zoom-controls">
+              <span>Ukuran font soal:</span>
+              <button type="button" data-zoom="85" style="font-size:13px;" onclick="applyExamQuestionZoom(85)" aria-label="Huruf kecil">A</button>
+              <button type="button" data-zoom="100" style="font-size:18px;" onclick="applyExamQuestionZoom(100)" aria-label="Huruf sedang">A</button>
+              <button type="button" data-zoom="130" style="font-size:23px;" onclick="applyExamQuestionZoom(130)" aria-label="Huruf besar">A</button>
+            </div>
           </div>
-          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:var(--warning-light); color:var(--warning); padding:6px 12px; border-radius:8px; font-weight:700; font-size:12.5px;">
-            <input type="checkbox" id="runnerDoubtCheckbox" onchange="handleToggleDoubtCurrentQuestion()">
-            <i class="fa-solid fa-flag"></i> Tandai Ragu-Ragu
+          <div class="exam-toolbar-right">
+            <div class="exam-toolbar-pills">
+              <button type="button" class="anbk-pill" onclick="showExamQuestionInfo()">Informasi Soal</button>
+              <div class="anbk-pill ghost exam-timer-box" id="runnerTimerBox"><span><span class="long">Sisa Waktu : </span><span id="runnerCountdownText">00:00:00</span></span></div>
+              <button type="button" class="anbk-pill" onclick="toggleExamQuestionList(true)">Daftar Soal <i class="fa-solid fa-table-cells-large"></i></button>
+            </div>
+            <div id="runnerExamTitle">UJIAN SEKOLAH</div>
+          </div>
+        </div>
+
+        <div class="exam-frame">
+          <img id="runnerWatermark" class="exam-watermark" alt="">
+          <!-- Kiri: bacaan/stimulus (hanya bila ada). Kanan: soal dan jawaban. -->
+          <div class="exam-split" id="runnerSplit">
+            <div class="exam-col" id="runnerStimulusBox" dir="auto"></div>
+            <div class="exam-col exam-question-content">
+              <div id="runnerQTypeBadge">Pilihan ganda</div>
+              <div id="runnerQuestionText" style="font-size:17px;"></div>
+              <div id="runnerQuestionImageBox"></div>
+              <!-- Area Interaksi Jawaban (PG / PGK / Menjodohkan / Benar-Salah / Essay) -->
+              <div id="runnerAnswerOptionsArea"></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="exam-footer">
+          <button type="button" id="btnPrevQuestion" class="anbk-pill red" onclick="navigateExamQuestion(-1)">
+            <i class="fa-solid fa-circle-chevron-left"></i> <span><span class="long">Soal </span>sebelumnya</span>
+          </button>
+          <label class="anbk-pill yellow">
+            <input type="checkbox" id="runnerDoubtCheckbox" onchange="handleToggleDoubtCurrentQuestion()"> Ragu-ragu
           </label>
-        </div>
-
-        <!-- Teks & Gambar Soal -->
-        <div id="runnerQuestionText" style="font-size:15.5px; line-height:1.7; margin-bottom:16px; white-space:pre-line;"></div>
-        <div id="runnerQuestionImageBox" style="margin-bottom:18px;"></div>
-
-        <!-- Area Interaksi Jawaban (PG / PGK / Menjodohkan / Benar-Salah) -->
-        <div id="runnerAnswerOptionsArea"></div>
-
-        <!-- Navigasi Bawah Soal -->
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:28px; padding-top:18px; border-top:1px solid var(--border);">
-          <button id="btnPrevQuestion" class="btn btn-outline" onclick="navigateExamQuestion(-1)">
-            <i class="fa-solid fa-arrow-left"></i> Soal Sebelumnya
-          </button>
-          <button id="btnNextQuestion" class="btn btn-primary" onclick="navigateExamQuestion(1)">
-            Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
-          </button>
-        </div>
+          <button type="button" id="btnNextQuestion" class="anbk-pill" onclick="navigateExamQuestion(1)"></button>
+        </footer>
       </div>
+    </div>
 
-      <!-- Panel Navigasi Nomor Soal -->
-      <aside class="question-nav-panel">
-        <div style="font-weight:800; font-size:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
-          <i class="fa-solid fa-grip"></i> Navigasi Nomor Soal
+    <!-- Popup Daftar Soal -->
+    <div id="examQuestionDrawer" class="exam-drawer" onclick="if (event.target === this) toggleExamQuestionList(false)">
+      <aside class="question-nav-panel" aria-label="Daftar soal">
+        <div class="exam-drawer-head">
+          Daftar Soal
+          <button type="button" class="exam-drawer-close" onclick="toggleExamQuestionList(false)" aria-label="Tutup daftar soal"><i class="fa-solid fa-xmark"></i></button>
         </div>
-
-        <div class="q-number-grid" id="runnerNavGrid"></div>
-
-        <div style="font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:6px; margin:14px 0; padding-top:10px; border-top:1px solid var(--border);">
-          <div><span style="display:inline-block; width:12px; height:12px; background:var(--success); border-radius:3px; margin-right:6px;"></span> Hijau: Sudah Dijawab</div>
-          <div><span style="display:inline-block; width:12px; height:12px; background:var(--warning); border-radius:3px; margin-right:6px;"></span> Kuning: Ragu-Ragu</div>
-          <div><span style="display:inline-block; width:12px; height:12px; background:#fff; border:2px solid #cbd5e1; border-radius:3px; margin-right:6px;"></span> Putih: Belum Dijawab</div>
+        <div class="exam-drawer-body">
+          <div class="q-number-grid" id="runnerNavGrid"></div>
+          <div class="exam-legend">
+            <span><i class="current"></i> Sedang dibuka</span>
+            <span><i class="answered"></i> Sudah dijawab</span>
+            <span><i class="doubt"></i> Ragu-ragu</span>
+            <span><i></i> Belum dijawab</span>
+          </div>
+          <button type="button" id="btnRunnerFinishExam" class="anbk-pill red" onclick="confirmFinishExam()">Selesai Tes</button>
         </div>
-
-        <button id="btnRunnerFinishExam" class="btn btn-success btn-block" style="padding:12px; font-weight:800; margin-top:10px;" onclick="confirmFinishExam()">
-          <i class="fa-solid fa-paper-plane"></i> Selesai & Kumpulkan Ujian
-        </button>
       </aside>
+    </div>
+
+    <!-- Konfirmasi Tes sebelum mengumpulkan -->
+    <div id="examFinishScreen" class="exam-finish-screen">
+      <div class="anbk-confirm" id="examFinishCard"></div>
     </div>
   </div>
 
@@ -3078,6 +3229,9 @@
 
       document.getElementById('studentTopLogo').src = logo;
       document.getElementById('studentTopSchool').textContent = name;
+      document.getElementById('runnerTopLogo').src = logo;
+      document.getElementById('runnerWatermark').src = logo;
+      document.getElementById('runnerTopSchool').textContent = name;
       document.getElementById('studentTopSub').textContent = tp;
 
       // Isi form pengaturan sekolah
@@ -5845,13 +5999,15 @@
       STATE.settings = res.settings || STATE.settings;
       applySchoolBranding();
 
+      showStudentScreen('home');
       const st = res.student;
-      document.getElementById('studentProfileBadge').innerHTML = `<i class="fa-solid fa-user-graduate"></i> ${escapeHtml(st.FullName)} (${escapeHtml(st.ClassName)})`;
+      document.getElementById('studentProfileBadge').textContent = `${st.NIS} - ${st.FullName}`;
       document.getElementById('studentWelcomeTitle').textContent = `Selamat Datang, ${st.FullName}!`;
-      document.getElementById('studentWelcomeMeta').textContent = `NIS: ${st.NIS} • Kelas: ${st.ClassName} • Silakan pilih ujian yang sedang aktif di bawah ini.`;
+      document.getElementById('studentWelcomeMeta').textContent = `Kelas ${st.ClassName} • Pilih ujian untuk memulai`;
 
       const container = document.getElementById('studentAvailableExamsContainer');
       const exams = res.availableExams || [];
+      STATE.studentExams = exams;
       if (exams.length === 0) {
         container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted);">Belum ada jadwal ujian untuk kelas Anda saat ini.</div>';
       } else {
@@ -5859,21 +6015,21 @@
           const canStart = ex.HasActiveAttempt || (ex.IsScheduleOpen && ex.AttemptsUsed < ex.MaxAttempts);
           let actionBtn = '';
           if (ex.HasActiveAttempt) {
-            actionBtn = `<button class="btn btn-warning btn-block" onclick="promptStartExam('${ex.ExamID}', false, true)">
-              <i class="fa-solid fa-play"></i> Lanjutkan Ujian yang Sedang Berjalan
+            actionBtn = `<button class="anbk-pill yellow" onclick="promptStartExam('${ex.ExamID}', false, true)">
+              <i class="fa-solid fa-play"></i> Lanjutkan Ujian
             </button>`;
           } else if (canStart) {
-            actionBtn = `<button class="btn btn-primary btn-block" onclick="promptStartExam('${ex.ExamID}', ${ex.HasToken}, false)">
-              <i class="fa-solid fa-pen-to-square"></i> Mulai Kerjakan Ujian
+            actionBtn = `<button class="anbk-pill" onclick="promptStartExam('${ex.ExamID}', ${ex.HasToken}, false)">
+              <i class="fa-solid fa-play"></i> Mulai Ujian
             </button>`;
           } else {
-            actionBtn = `<button class="btn btn-outline btn-block" disabled>
+            actionBtn = `<button class="anbk-pill ghost" disabled>
               <i class="fa-solid fa-lock"></i> ${ex.AttemptsUsed >= ex.MaxAttempts ? 'Sudah Selesai Dikerjakan' : 'Belum Dibuka / Jadwal Tutup'}
             </button>`;
           }
 
           return `
-            <div style="border:1px solid var(--border); border-radius:12px; padding:18px; background:var(--bg-card); display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div class="student-exam-card">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                   <span class="badge badge-blue">${escapeHtml(ex.SubjectName)}</span>
@@ -5909,7 +6065,7 @@
             <td><span class="badge ${h.IsPassed === 'TUNTAS' ? 'badge-green' : 'badge-gray'}">${escapeHtml(String(h.IsPassed))}</span></td>
             <td>
               ${(h.ShowScore && h.ShowDiscussion)
-                ? `<button class="btn btn-outline btn-sm" onclick="openParticipantDetailModal('${h.ParticipantID}')"><i class="fa-solid fa-book-open"></i> Lihat Pembahasan</button>`
+                ? `<button class="btn btn-outline btn-sm" onclick="openStudentReview('${h.ParticipantID}')"><i class="fa-solid fa-book-open"></i> Lihat Reviu</button>`
                 : '<span style="font-size:12px; color:var(--text-muted);">Tidak Tersedia</span>'}
             </td>
           </tr>
@@ -5917,37 +6073,95 @@
       }
     }
 
+    // Layar siswa: 'home' (pilih ujian), 'confirm' (Konfirmasi Tes), 'review' (reviu hasil)
+    function showStudentScreen(name) {
+      document.getElementById('studentDashboardView').dataset.screen = name;
+      window.scrollTo(0, 0);
+    }
+
     function promptStartExam(examId, hasToken, isResume) {
-      if (isResume) {
-        if ((typeof parseV51Config === 'function' ? parseV51Config().sec !== 0 : true)) {
-          tryRequestFullscreenSync();
-        }
-        launchExamSession(examId, '');
+      const ex = (STATE.studentExams || []).find(x => String(x.ExamID) === String(examId)) || {};
+      document.getElementById('studentConfirmCard').innerHTML = `
+        <h2>Konfirmasi Tes</h2>
+        <dl>
+          <dt>Nama Tes</dt><dd>${escapeHtml(ex.ExamTitle || '-')} (${escapeHtml(ex.SubjectName || '-')})</dd>
+          <dt>Status Tes</dt><dd>${isResume ? 'Melanjutkan Tes' : 'Tes Baru'}</dd>
+          <dt>Waktu Tes</dt><dd>${escapeHtml(ex.ExamDate || '-')}, ${escapeHtml(ex.StartTime || '')} - ${escapeHtml(ex.EndTime || '')}</dd>
+          <dt>Alokasi Waktu Tes</dt><dd>${escapeHtml(String(ex.DurationMinutes || '-'))} Menit, ${escapeHtml(String(ex.QuestionCount || '-'))} Soal</dd>
+        </dl>
+        ${hasToken ? `
+          <label for="mdlStudentExamToken" style="font-size:13px; font-weight:600;">Token dari Pengawas</label>
+          <input type="text" id="mdlStudentExamToken" class="form-control" placeholder="AB12CD" autocomplete="off">` : ''}
+        <p class="note">Waktu mulai berjalan setelah tombol ditekan. Jawaban tersimpan otomatis, dan tes bisa dilanjutkan jika halaman termuat ulang.</p>
+        <button type="button" class="anbk-pill" style="width:100%;" onclick="confirmLaunchExam('${examId}', ${Boolean(hasToken)})">${isResume ? 'Lanjutkan' : 'Mulai'}</button>
+        <button type="button" class="anbk-pill ghost" style="width:100%; margin-top:10px;" onclick="showStudentScreen('home')">Kembali</button>
+      `;
+      showStudentScreen('confirm');
+    }
+
+    // Jawaban/kunci bisa berupa teks, daftar, atau peta label -> nilai. Hasil: daftar HTML per baris.
+    function formatReviewAnswer(val, options) {
+      if (typeof val === 'string' && /^\s*[\[{"]/.test(val)) {
+        try { val = JSON.parse(val); } catch (e) {}
+      }
+      if (!isAnswerFilled(val)) return [];
+      const one = v => {
+        const opt = (options || []).find(o => String(o.OptionLabel) === String(v));
+        if (opt) return `(${escapeHtml(String(v))}) ${formatRichText(opt.OptionText || '')}`;
+        return /^[A-Z]$/.test(String(v)) ? `(${v})` : formatRichText(String(v));
+      };
+      if (Array.isArray(val)) return val.map(v => (v && typeof v === 'object') ? escapeHtml(JSON.stringify(v)) : one(v));
+      if (typeof val === 'object') {
+        return Object.keys(val).filter(k => isAnswerFilled(val[k])).map(k => {
+          const v = String(val[k]);
+          if (v === 'BENAR' || v === 'SALAH') return `${escapeHtml(k)} (${v === 'BENAR' ? 'Benar' : 'Salah'})`;
+          return `${escapeHtml(k)} &rarr; ${formatRichText(v)}`;
+        });
+      }
+      return [one(val)];
+    }
+
+    async function openStudentReview(participantId) {
+      const res = await callBackend('getParticipantResultDetail', [STATE.token, participantId], 'Memuat reviu hasil ujian...');
+      if (!res.success) {
+        showToast(res.message, 'error');
         return;
       }
-      const tokenHtml = hasToken ? `
-        <div class="form-group" style="margin-top:14px;">
-          <label>Masukkan Token Ujian dari Pengawas / Guru *</label>
-          <input type="text" id="mdlStudentExamToken" class="form-control" placeholder="Contoh: AB12CD" style="text-transform:uppercase; font-weight:800; letter-spacing:2px; text-align:center; font-size:16px;">
-        </div>
-      ` : '';
-
-      const body = `
-        <div style="font-size:13.5px; line-height:1.6;">
-          <p><strong>Perhatian Sebelum Memulai Ujian:</strong></p>
-          <ul style="padding-left:20px; margin-top:8px;">
-            <li>Waktu hitung mundur berjalan di server begitu Anda menekan tombol Mulai.</li>
-            <li>Setiap jawaban yang Anda pilih akan tersimpan secara otomatis ke server.</li>
-            <li>Jika halaman tidak sengaja termuat ulang (reload), jawaban Anda tetap aman dan Anda dapat melanjutkan ujian.</li>
-          </ul>
-          ${tokenHtml}
-        </div>
+      const box = (lines, cls, emptyText) => lines.length
+        ? lines.map(l => `<div class="review-ans ${cls}" dir="auto">${l}</div>`).join('')
+        : `<div class="review-ans empty">${emptyText}</div>`;
+      const rows = (res.details || []).map(d => {
+        const isEssay = d.QuestionType === 'ESSAY';
+        const score = Number(d.ScoreObtained), max = Number(d.MaxScore);
+        const cls = isEssay || !(max > 0) ? '' : (score >= max ? 'ok' : (score > 0 ? '' : 'bad'));
+        return `
+          <div class="review-row">
+            <div class="review-no">${escapeHtml(String(d.Number))}</div>
+            <div>${box(formatReviewAnswer(d.StudentAnswer === '-' ? '' : d.StudentAnswer, d.Options), cls, 'Tidak dijawab')}</div>
+            <div>${isEssay ? '<div class="review-ans empty">Dikoreksi oleh guru</div>' : box(formatReviewAnswer(d.AnswerKey, d.Options), 'ok', '-')}</div>
+            <details class="review-more">
+              <summary>Lihat soal${d.Discussion ? ' dan pembahasan' : ''}</summary>
+              <div>
+                <div dir="auto">${formatRichText(d.QuestionText)}</div>
+                ${isEssay ? '' : `<p style="margin-top:8px;">Skor: ${escapeHtml(String(d.ScoreObtained))} dari ${escapeHtml(String(d.MaxScore))}</p>`}
+                ${d.Discussion ? `<p style="margin-top:8px;"><b>Pembahasan:</b> ${formatRichText(d.Discussion)}</p>` : ''}
+              </div>
+            </details>
+          </div>`;
+      }).join('');
+      const s = res.summary || {};
+      const panel = document.getElementById('studentReviewPanel');
+      panel.innerHTML = `
+        <div class="anbk-panel-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <h2 class="anbk-panel-title">Reviu Hasil Ujian</h2>
+        <div class="review-subject"><i class="fa-solid fa-book"></i> ${escapeHtml((res.exam && res.exam.ExamTitle) || '')}</div>
+        <p class="anbk-panel-sub">Nilai akhir: <b style="color:var(--text-main);">${escapeHtml(String(s.FinalGrade))} (${escapeHtml(String(s.IsPassed))})</b></p>
+        <div class="review-row head"><div>No.</div><div><i class="fa-solid fa-user-pen"></i> Jawaban Anda</div><div><i class="fa-solid fa-key"></i> Kunci Jawaban</div></div>
+        ${rows}
+        <div style="text-align:center; margin-top:28px;"><button type="button" class="anbk-pill" onclick="showStudentScreen('home')">Kembali ke Daftar Ujian</button></div>
       `;
-      const footer = `
-        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
-        <button class="btn btn-primary" onclick="confirmLaunchExam('${examId}', ${hasToken})"><i class="fa-solid fa-play"></i> Mulai Kerjakan Sekarang</button>
-      `;
-      openUniversalModal('Konfirmasi Mulai Ujian', body, footer);
+      showStudentScreen('review');
+      renderMathJax(panel);
     }
 
     function confirmLaunchExam(examId, hasToken) {
@@ -5984,8 +6198,8 @@
       startLiveSnapshotCameraIfRequired(res.exam, res.participantId);
       const finBtn = document.getElementById('btnRunnerFinishExam');
       if (finBtn) {
-        finBtn.className = 'btn btn-success btn-block';
-        finBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Selesai & Kumpulkan Ujian';
+        finBtn.className = 'anbk-pill red';
+        finBtn.innerHTML = 'Selesai Tes';
       }
       STATE.examRunner.questions = res.questions || [];
       STATE.examRunner.answers = res.savedAnswers || {};
@@ -5996,7 +6210,7 @@
       document.getElementById('examRunnerView').classList.remove('hidden');
 
       document.getElementById('runnerExamTitle').textContent = `${res.exam.ExamTitle} (${res.exam.SubjectName})`;
-      document.getElementById('runnerStudentIdentity').textContent = `Peserta: ${res.student.FullName} (${res.student.NIS} - ${res.student.ClassName})`;
+      document.getElementById('runnerStudentIdentity').textContent = `${res.student.NIS} - ${res.student.FullName}`;
 
       _cheatCount = 0;
       const isSecurityOn = (parseV51Config().sec !== 0);
@@ -6011,6 +6225,9 @@
         deactivateExamSecurityV5();
       }
 
+      toggleExamQuestionList(false);
+      toggleExamFinishScreen(false);
+      window.scrollTo(0, 0);
       startExamCountdownTimer();
       applyExamQuestionZoom(window._examZoomPct || 100);
       renderCurrentExamQuestion();
@@ -6038,6 +6255,7 @@
       const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       const s = String(sec % 60).padStart(2, '0');
       document.getElementById('runnerCountdownText').textContent = `${h}:${m}:${s}`;
+      document.getElementById('runnerTimerBox').classList.toggle('low-time', sec <= 300);
 
       if (!STATE.examRunner.isPreview && STATE.examRunner.exam) {
         const finBtn = document.getElementById('btnRunnerFinishExam');
@@ -6053,7 +6271,7 @@
             finBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Selesai (Aktif dlm ${wm}:${ws})`;
           } else {
             finBtn.disabled = false;
-            finBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Selesai & Kumpulkan Ujian';
+            finBtn.innerHTML = 'Selesai Tes';
           }
         }
       }
@@ -6064,6 +6282,33 @@
       if (Array.isArray(val)) return val.length > 0;
       if (typeof val === 'object') return Object.keys(val).some(k => val[k] !== '' && val[k] !== null && val[k] !== undefined);
       return true;
+    }
+
+    function toggleExamQuestionList(open) {
+      document.getElementById('examQuestionDrawer').classList.toggle('open', open);
+    }
+
+    function toggleExamFinishScreen(open) {
+      document.getElementById('examFinishScreen').classList.toggle('open', open);
+    }
+
+    function showExamQuestionInfo() {
+      const q = STATE.examRunner.questions[STATE.examRunner.currentIndex];
+      if (!q) return;
+      const hints = {
+        PG: 'Pilih satu jawaban yang paling tepat.',
+        PGK: 'Jawaban benar bisa lebih dari satu. Pilih semua yang menurutmu benar.',
+        MENJODOHKAN: 'Tekan kotak di kolom kiri, lalu tekan pasangannya di kolom kanan.',
+        BENAR_SALAH: 'Tentukan Benar atau Salah untuk setiap pernyataan.',
+        ESSAY: 'Ketik jawabanmu di kotak yang tersedia.'
+      };
+      const st = STATE.examRunner.answers[q.QuestionID] || {};
+      openUniversalModal('Informasi Soal', `
+        <div style="font-size:15px; line-height:1.8;">
+          <p>${hints[q.QuestionType] || ''}</p>
+          <p>Soal nomor <b>${STATE.examRunner.currentIndex + 1}</b> dari ${STATE.examRunner.questions.length}</p>
+          <p>Status: <b>${isAnswerFilled(st.answer) ? 'Sudah dijawab' : 'Belum dijawab'}${st.isDoubt ? ', ragu-ragu' : ''}</b></p>
+        </div>`, '<button class="btn btn-primary" onclick="closeUniversalModal()">Tutup</button>');
     }
 
     function renderExamNavGrid() {
@@ -6086,12 +6331,17 @@
     function jumpToExamQuestion(idx) {
       if (idx < 0 || idx >= STATE.examRunner.questions.length) return;
       STATE.examRunner.currentIndex = idx;
+      toggleExamQuestionList(false);
       renderCurrentExamQuestion();
       renderExamNavGrid();
+      window.scrollTo(0, 0);
+      document.querySelectorAll('#runnerSplit .exam-col').forEach(el => { el.scrollTop = 0; });
     }
 
     function navigateExamQuestion(delta) {
-      jumpToExamQuestion(STATE.examRunner.currentIndex + delta);
+      const next = STATE.examRunner.currentIndex + delta;
+      if (next >= STATE.examRunner.questions.length) confirmFinishExam();
+      else jumpToExamQuestion(next);
     }
 
     function renderCurrentExamQuestion() {
@@ -6102,21 +6352,23 @@
 
       const saved = STATE.examRunner.answers[q.QuestionID] || { answer: null, isDoubt: false };
 
-      document.getElementById('runnerQNumberBadge').textContent = `SOAL NO. ${idx + 1} DARI ${qs.length}`;
+      document.getElementById('runnerQNumberBadge').innerHTML = `Soal nomor <b>${idx + 1}</b> <small>dari ${qs.length}</small>`;
       const typeLabels = {
-        PG: 'PILIHAN GANDA (1 Jawaban Benar)',
-        PGK: 'PILIHAN GANDA KOMPLEKS (Bisa Pilih Lebih dari 1)',
-        MENJODOHKAN: 'MENJODOHKAN PASANGAN',
-        BENAR_SALAH: 'PERNYATAAN BENAR / SALAH',
-        ESSAY: 'SOAL ESSAY / URAIAN (Jawaban Ketik Bebas)'
+        PG: 'Pilihan ganda: pilih satu jawaban',
+        PGK: 'Pilihan ganda kompleks: boleh pilih lebih dari satu jawaban',
+        MENJODOHKAN: 'Menjodohkan pasangan',
+        BENAR_SALAH: 'Tentukan benar atau salah setiap pernyataan',
+        ESSAY: 'Uraian: ketik jawabanmu'
       };
       document.getElementById('runnerQTypeBadge').textContent = typeLabels[q.QuestionType] || q.QuestionType;
       document.getElementById('runnerDoubtCheckbox').checked = Boolean(saved.isDoubt);
 
-      const stimHtml = (q.StimulusText || q.StimulusImageURL)
-        ? `<div dir="auto" style="background:#f0f9ff; border-left:4px solid #0ea5e9; border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:14.5px; line-height:1.7;">${q.StimulusText ? formatRichText(q.StimulusText) : ''}${q.StimulusImageURL ? `<img src="${escapeHtml(q.StimulusImageURL)}" class="q-image-preview" style="max-height:260px; display:block; margin-top:8px;">` : ''}</div>`
+      const hasStimulus = Boolean(q.StimulusText || q.StimulusImageURL);
+      document.getElementById('runnerSplit').classList.toggle('two-col', hasStimulus);
+      document.getElementById('runnerStimulusBox').innerHTML = hasStimulus
+        ? `${q.StimulusText ? formatRichText(q.StimulusText) : ''}${q.StimulusImageURL ? `<img src="${escapeHtml(q.StimulusImageURL)}" class="q-image-preview" alt="Gambar stimulus">` : ''}`
         : '';
-      document.getElementById('runnerQuestionText').innerHTML = stimHtml + renderQuestionWithImagePosition(
+      document.getElementById('runnerQuestionText').innerHTML = renderQuestionWithImagePosition(
         q.QuestionText,
         q.QuestionImageURL || '',
         q.ImagePosition || 'bottom'
@@ -6124,23 +6376,28 @@
       document.getElementById('runnerQuestionImageBox').innerHTML = '';
 
       document.getElementById('btnPrevQuestion').disabled = (idx === 0);
-      document.getElementById('btnNextQuestion').disabled = (idx === qs.length - 1);
+      const nextBtn = document.getElementById('btnNextQuestion');
+      const isLast = (idx === qs.length - 1);
+      nextBtn.classList.toggle('green', isLast);
+      nextBtn.innerHTML = isLast
+        ? (STATE.examRunner.isPreview ? 'Tutup Preview' : '<i class="fa-solid fa-check"></i> Selesai')
+        : '<span><span class="long">Soal </span>berikutnya</span> <i class="fa-solid fa-circle-chevron-right"></i>';
 
       const area = document.getElementById('runnerAnswerOptionsArea');
 
       if (q.QuestionType === 'PG') {
         const curVal = saved.answer ? String(saved.answer) : '';
-        area.innerHTML = (q.Options || []).map((opt, optIdx) => {
-          const displayLabel = String.fromCharCode(65 + optIdx);
+        area.innerHTML = (q.Options || []).map(opt => {
           const selected = curVal === String(opt.OptionLabel);
           const imgHtml = opt.OptionImageURL
             ? `<img src="${escapeHtml(opt.OptionImageURL)}" class="q-image-preview" style="max-height:180px;">`
             : '';
           return `
             <div class="option-choice-card ${selected ? 'selected' : ''}" onclick="handleSelectPGAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}')">
-              <input type="radio" name="runnerPgOpt" ${selected ? 'checked' : ''} style="margin-top:4px; transform:scale(1.2);">
-              <div style="flex:1; min-width:0;">
-                <div dir="auto" class="${hasArabicText(opt.OptionText) ? 'arabic-text' : ''}"><strong>${displayLabel}.</strong> ${formatRichText(opt.OptionText)}</div>
+              <input type="radio" name="runnerPgOpt" ${selected ? 'checked' : ''}>
+              <span class="option-mark"></span>
+              <div class="option-content">
+                <div dir="auto" class="${hasArabicText(opt.OptionText) ? 'arabic-text' : ''}">${formatRichText(opt.OptionText)}</div>
                 ${imgHtml}
               </div>
             </div>
@@ -6149,17 +6406,17 @@
 
       } else if (q.QuestionType === 'PGK') {
         const curArr = Array.isArray(saved.answer) ? saved.answer : [];
-        area.innerHTML = (q.Options || []).map((opt, optIdx) => {
-          const displayLabel = String.fromCharCode(65 + optIdx);
+        area.innerHTML = (q.Options || []).map(opt => {
           const selected = curArr.includes(String(opt.OptionLabel));
           const imgHtml = opt.OptionImageURL
             ? `<img src="${escapeHtml(opt.OptionImageURL)}" class="q-image-preview" style="max-height:180px;">`
             : '';
           return `
-            <div class="option-choice-card ${selected ? 'selected' : ''}" onclick="handleTogglePGKAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}')">
-              <input type="checkbox" ${selected ? 'checked' : ''} style="margin-top:4px; transform:scale(1.2);">
-              <div style="flex:1; min-width:0;">
-                <div dir="auto" class="${hasArabicText(opt.OptionText) ? 'arabic-text' : ''}"><strong>${displayLabel}.</strong> ${formatRichText(opt.OptionText)}</div>
+            <div class="option-choice-card multi ${selected ? 'selected' : ''}" onclick="handleTogglePGKAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}')">
+              <input type="checkbox" ${selected ? 'checked' : ''}>
+              <span class="option-mark"></span>
+              <div class="option-content">
+                <div dir="auto" class="${hasArabicText(opt.OptionText) ? 'arabic-text' : ''}">${formatRichText(opt.OptionText)}</div>
                 ${imgHtml}
               </div>
             </div>
@@ -6209,14 +6466,14 @@
       } else if (q.QuestionType === 'BENAR_SALAH') {
         const curMap = (typeof saved.answer === 'object' && saved.answer !== null) ? saved.answer : {};
         area.innerHTML = `
-          <div class="table-responsive">
-            <table class="data-table">
+          <div>
+            <table class="bs-table">
               <thead>
                 <tr>
-                  <th>No</th>
+                  <th class="bs-no">No</th>
                   <th>Pernyataan</th>
-                  <th style="width:120px; text-align:center;">BENAR</th>
-                  <th style="width:120px; text-align:center;">SALAH</th>
+                  <th class="bs-pick">Benar</th>
+                  <th class="bs-pick">Salah</th>
                 </tr>
               </thead>
               <tbody>
@@ -6225,13 +6482,13 @@
                   const imgHtml = opt.OptionImageURL ? `<img src="${escapeHtml(opt.OptionImageURL)}" style="max-height:100px; display:block; margin-top:6px;">` : '';
                   return `
                     <tr>
-                      <td><strong>${escapeHtml(opt.OptionLabel)}</strong></td>
+                      <td class="bs-no">${escapeHtml(opt.OptionLabel)}</td>
                       <td dir="auto" class="${hasArabicText(opt.OptionText) ? 'arabic-text' : ''}">${formatRichText(opt.OptionText)}${imgHtml}</td>
-                      <td style="text-align:center;">
-                        <input type="radio" name="bs_${q.QuestionID}_${opt.OptionLabel}" ${chosen === 'BENAR' ? 'checked' : ''} onchange="handleSelectBSAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}', 'BENAR')" style="transform:scale(1.3); cursor:pointer;">
+                      <td class="bs-pick">
+                        <label><input type="radio" name="bs_${q.QuestionID}_${opt.OptionLabel}" ${chosen === 'BENAR' ? 'checked' : ''} onchange="handleSelectBSAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}', 'BENAR')"></label>
                       </td>
-                      <td style="text-align:center;">
-                        <input type="radio" name="bs_${q.QuestionID}_${opt.OptionLabel}" ${chosen === 'SALAH' ? 'checked' : ''} onchange="handleSelectBSAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}', 'SALAH')" style="transform:scale(1.3); cursor:pointer;">
+                      <td class="bs-pick">
+                        <label><input type="radio" name="bs_${q.QuestionID}_${opt.OptionLabel}" ${chosen === 'SALAH' ? 'checked' : ''} onchange="handleSelectBSAnswer('${q.QuestionID}', '${escapeHtml(opt.OptionLabel)}', 'SALAH')"></label>
                       </td>
                     </tr>
                   `;
@@ -6245,7 +6502,7 @@
         const scrCls = getScriptClass(curText);
         const isAr = hasArabicText(curText);
         area.innerHTML = `
-          <div style="background:#f8fafc; padding:16px; border-radius:10px; border:1px solid var(--border);">
+          <div style="background:var(--bg-body); padding:16px; border-radius:8px; border:1px solid var(--border);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
               <label style="margin:0; font-weight:700; color:var(--primary-dark);">
                 <i class="fa-solid fa-pen-nib"></i> Tuliskan Jawaban Uraian Anda:
@@ -6380,23 +6637,22 @@
       });
       const unanswered = qs.length - answeredCount;
 
-      const body = `
-        <div style="font-size:14px; line-height:1.6;">
-          <p>Apakah Anda yakin ingin mengakhiri dan mengumpulkan jawaban ujian ini?</p>
-          <div style="margin:14px 0; padding:14px; background:#f8fafc; border-radius:8px; border:1px solid var(--border);">
-            <div>Total Soal: <strong>${qs.length} Soal</strong></div>
-            <div style="color:var(--success);">Sudah Dijawab: <strong>${answeredCount} Soal</strong></div>
-            <div style="color:var(--danger);">Belum Dijawab: <strong>${unanswered} Soal</strong></div>
-            <div style="color:var(--warning);">Ditandai Ragu-Ragu: <strong>${doubtCount} Soal</strong></div>
-          </div>
-          ${unanswered > 0 ? '<p style="color:var(--danger); font-weight:700;">Masih ada soal yang belum Anda jawab. Periksa kembali jika waktu masih tersedia!</p>' : ''}
+      document.getElementById('examFinishCard').innerHTML = `
+        <h2>Konfirmasi Tes</h2>
+        <p style="line-height:1.8;">Terima kasih telah mengerjakan tes ini. Tekan tombol <mark style="background:#dc3545;">SELESAI TES</mark> untuk mengakhiri tes, atau tombol <mark style="background:#198754;">KEMBALI</mark> untuk kembali ke halaman tes.</p>
+        <div class="finish-counts">
+          <div><b>${answeredCount}</b>Dijawab</div>
+          <div><b>${unanswered}</b>Belum dijawab</div>
+          <div><b>${doubtCount}</b>Ragu-ragu</div>
+        </div>
+        ${unanswered > 0 ? '<p style="color:var(--danger); margin-top:14px; font-size:14px;">Masih ada soal yang belum dijawab. Periksa kembali jika waktu masih ada.</p>' : ''}
+        <div class="anbk-confirm-actions">
+          <button type="button" class="anbk-pill red" onclick="executeSubmitStudentExam(false)">SELESAI TES</button>
+          <button type="button" class="anbk-pill green" onclick="toggleExamFinishScreen(false)">KEMBALI</button>
         </div>
       `;
-      const footer = `
-        <button class="btn btn-outline" onclick="closeUniversalModal()">Kembali Periksa Soal</button>
-        <button class="btn btn-success" onclick="executeSubmitStudentExam(false)"><i class="fa-solid fa-paper-plane"></i> Ya, Kumpulkan Ujian Sekarang</button>
-      `;
-      openUniversalModal('Konfirmasi Pengumpulan Ujian', body, footer);
+      toggleExamQuestionList(false);
+      toggleExamFinishScreen(true);
     }
 
     async function handleAutoTimeoutSubmit() {
@@ -6406,6 +6662,7 @@
 
     async function executeSubmitStudentExam(isAutoTimeout) {
       closeUniversalModal();
+      toggleExamFinishScreen(false);
       try {
         const res = await callBackend(
           'submitStudentExam',
@@ -8450,6 +8707,11 @@
       document.getElementById('runnerExamTitle').textContent = `[PREVIEW SISWA] ${title} (${subjectName})`;
       document.getElementById('runnerStudentIdentity').textContent = `Mode Pratinjau Guru: ${STATE.session.FullName} — Jawaban simulasi tidak disimpan`;
       document.getElementById('runnerCountdownText').textContent = 'PREVIEW';
+      document.getElementById('runnerTimerBox').classList.remove('low-time');
+      toggleExamQuestionList(false);
+      toggleExamFinishScreen(false);
+      window.scrollTo(0, 0);
+      applyExamQuestionZoom(window._examZoomPct || 100);
       document.getElementById('autoSaveIndicator').innerHTML = '<i class="fa-solid fa-eye"></i> Mode Preview Guru (Simulasi Lokal)';
       const cheatBadge = document.getElementById('cheatWarningBadge');
       if (cheatBadge) cheatBadge.classList.add('hidden');
@@ -8457,8 +8719,8 @@
       const finBtn = document.getElementById('btnRunnerFinishExam');
       if (finBtn) {
         finBtn.disabled = false;
-        finBtn.className = 'btn btn-danger btn-block';
-        finBtn.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Tutup Preview & Kembali ke Dashboard';
+        finBtn.className = 'anbk-pill red';
+        finBtn.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Tutup Preview';
       }
 
       renderCurrentExamQuestion();
@@ -8536,7 +8798,7 @@
         delete map[leftLabel];
         STATE.examRunner.answers[qId] = { answer: map, isDoubt: Boolean(cur.isDoubt) };
         if (typeof triggerAutoSaveAnswer === 'function') triggerAutoSaveAnswer(qId, map, Boolean(cur.isDoubt));
-        if (typeof renderQuestionNavGrid === 'function') renderQuestionNavGrid();
+        renderExamNavGrid();
       } else {
         window._matchActiveLeft = leftLabel;
       }
@@ -8557,7 +8819,7 @@
       STATE.examRunner.answers[qId] = { answer: map, isDoubt: Boolean(cur.isDoubt) };
       window._matchActiveLeft = null;
       if (typeof triggerAutoSaveAnswer === 'function') triggerAutoSaveAnswer(qId, map, Boolean(cur.isDoubt));
-      if (typeof renderQuestionNavGrid === 'function') renderQuestionNavGrid();
+      renderExamNavGrid();
       refreshMatchNodeStyles();
       drawMatchConnectorLines();
     }
@@ -9616,15 +9878,12 @@
       }
       const qText = document.getElementById('runnerQuestionText');
       if (qText) {
-        qText.style.fontSize = (15.5 * factor).toFixed(1) + 'px';
+        qText.style.fontSize = (17 * factor).toFixed(1) + 'px';
       }
-      const lbl = document.getElementById('examZoomPctLabel');
-      if (lbl) lbl.textContent = clamped + '%';
-    }
-
-    function adjustExamQuestionZoom(delta) {
-      if (delta === 0) applyExamQuestionZoom(100);
-      else applyExamQuestionZoom((window._examZoomPct || 100) + delta);
+      // Tandai tombol A yang paling dekat dengan ukuran aktif
+      const active = clamped < 93 ? '85' : (clamped < 115 ? '100' : '130');
+      document.querySelectorAll('.exam-zoom-controls button').forEach(b => b.classList.toggle('active', b.dataset.zoom === active));
+      if (document.getElementById('matchSvgLayer')) drawMatchConnectorLines();
     }
 
     function populateAdminBankAndExamFilters() {
