@@ -183,6 +183,13 @@
     #mdlExSchedSummary { margin-top: 10px !important; }
     @media (max-width: 420px) { .form-grid.exam-sched-grid { gap: 12px 10px; } .exam-sched-grid .form-control { padding-inline: 8px; } }
 
+    .package-list { display: grid; gap: 6px; max-height: 240px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+    .form-group .package-list label, .package-list label { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-weight: 400; color: var(--text-main); }
+    .form-group .package-list label.hidden, .package-list label.hidden { display: none; }
+    .package-list label:hover { background: var(--bg-body); }
+    .package-list input { margin-top: 3px; flex-shrink: 0; }
+    .package-list small { display: block; color: var(--text-muted); }
+
     .access-notice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 18px; padding: 14px 18px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 14.5px; line-height: 1.6; }
     .access-notice[data-state="SOON"] { background: #fff8e1; border-color: #f0c84b; color: #4a3800; }
     .access-notice[data-state="EXPIRED"] { background: #fdecec; border-color: #e5a0a0; color: #6b1a1a; }
@@ -600,7 +607,8 @@
     }
     .anbk-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .anbk-brand img { width: 64px; height: 64px; flex-shrink: 0; border-radius: 50%; background: #fff; padding: 6px; object-fit: contain; }
-    .anbk-brand strong { display: block; font-size: 19px; font-weight: 600; line-height: 1.3; }
+    .anbk-brand > div { min-width: 0; }
+    .anbk-brand strong { display: block; overflow-wrap: anywhere; font-size: 19px; font-weight: 600; line-height: 1.3; }
     .anbk-brand span { font-size: 14px; }
     .anbk-user { display: flex; align-items: center; gap: 10px; text-align: right; font-size: 15px; }
     .anbk-user small { display: block; font-size: 12px; }
@@ -1598,7 +1606,7 @@
                 <thead>
                   <tr>
                     <th>Nama Kelas</th>
-                    <th>Tingkat Kelas</th>
+                    <th>Tingkat atau Kode</th>
                     <th>Jurusan (SMK)</th>
                     <th>Jumlah Siswa</th>
                     <th>Aksi</th>
@@ -1651,6 +1659,9 @@
               <button class="btn btn-outline btn-sm admin-only-action" onclick="openBulkAccessModal()" title="Atur masa aktif semua siswa yang tampil di daftar">
                 <i class="fa-solid fa-calendar-check"></i> Atur Masa Aktif
               </button>
+              <button class="btn btn-outline btn-sm admin-only-action" onclick="openBulkPackageModal()" title="Atur paket soal semua siswa yang tampil di daftar">
+                <i class="fa-solid fa-box-open"></i> Atur Paket Soal
+              </button>
               <button class="btn btn-outline btn-sm admin-only-action" onclick="handleResetLoginBulkStudents()" title="Reset login semua siswa pada kelas terpilih (atau semua kelas)">
                 <i class="fa-solid fa-unlock-keyhole"></i> Reset Login Massal
               </button>
@@ -1671,6 +1682,7 @@
                     <th>Kelas</th>
                     <th>Username Login</th>
                     <th id="thStudentPassword" class="hidden">Password</th>
+                    <th>Paket Soal</th>
                     <th>Masa Aktif</th>
                     <th>Status Login</th>
                     <th>Aksi</th>
@@ -1757,7 +1769,7 @@
               <option value="">-- Semua Mata Pelajaran --</option>
             </select>
             <select id="filterBankGrade" class="form-control" onchange="renderBanksTable()">
-              <option value="">-- Semua Tingkat Kelas --</option>
+              <option value="">-- Semua Tingkat / Kode --</option>
             </select>
           </div>
           <div id="banksGrid" class="bank-grid"></div>
@@ -1793,19 +1805,7 @@
                 <option value="">-- Semua Mata Pelajaran --</option>
               </select>
               <select id="filterQClassLevel" class="form-control" onchange="loadFilteredQuestions()">
-                <option value="">-- Semua Tingkat Kelas --</option>
-                <option value="1">Kelas 1</option>
-                <option value="2">Kelas 2</option>
-                <option value="3">Kelas 3</option>
-                <option value="4">Kelas 4</option>
-                <option value="5">Kelas 5</option>
-                <option value="6">Kelas 6</option>
-                <option value="7">Kelas 7</option>
-                <option value="8">Kelas 8</option>
-                <option value="9">Kelas 9</option>
-                <option value="10">Kelas 10</option>
-                <option value="11">Kelas 11</option>
-                <option value="12">Kelas 12</option>
+                <option value="">-- Semua Tingkat / Kode --</option>
               </select>
               <input type="text" id="filterQTopic" class="form-control" placeholder="Filter materi/topik" onchange="loadFilteredQuestions()">
             </div>
@@ -3440,12 +3440,12 @@
       const clsFilter = document.getElementById('filterStudentClass');
       const curClsVal = clsFilter.value;
       clsFilter.innerHTML = '<option value="">-- Semua Kelas --</option>' +
-        STATE.master.classes.map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)} (Kelas ${escapeHtml(c.GradeLevel)})</option>`).join('');
+        STATE.master.classes.map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)} (${escapeHtml(formatLevel(c.GradeLevel))})</option>`).join('');
       clsFilter.value = curClsVal;
 
       // Filter Bank Soal & Impor Word
       const bankOptionsHtml = '<option value="">-- Semua Bank Soal --</option>' +
-        STATE.master.banks.map(b => `<option value="${b.BankID}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName)} - Kls ${escapeHtml(b.ClassLevel)})</option>`).join('');
+        STATE.master.banks.map(b => `<option value="${b.BankID}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName)} - ${escapeHtml(formatLevel(b.ClassLevel))})</option>`).join('');
       const qBankEl = document.getElementById('filterQBank');
       const curQBank = qBankEl.value;
       qBankEl.innerHTML = bankOptionsHtml;
@@ -3454,7 +3454,7 @@
       const curImportBank = importBankEl.value;
 
       importBankEl.innerHTML = '<option value="">-- Pilih Naskah Tujuan --</option>' +
-        STATE.master.banks.map(b => `<option value="${b.BankID}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName)} - Kls ${escapeHtml(b.ClassLevel)})</option>`).join('');
+        STATE.master.banks.map(b => `<option value="${b.BankID}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName)} - ${escapeHtml(formatLevel(b.ClassLevel))})</option>`).join('');
       importBankEl.value = curImportBank;
 
       // Filter Mata Pelajaran
@@ -3631,14 +3631,14 @@
         </label>
       `).join('');
       const sdClasses = (STATE.master.classes || []).filter(c => {
-        const g = parseInt(String(c.GradeLevel || '').replace(/\D/g, ''), 10);
-        return !isNaN(g) ? (g >= 1 && g <= 6) : true;
+        const g = String(c.GradeLevel || '').trim();
+        return !/^\d{1,2}$/.test(g) || (Number(g) >= 1 && Number(g) <= 6);
       });
       const classPool = sdClasses.length > 0 ? sdClasses : (STATE.master.classes || []);
       const clsCheckboxes = classPool.map(c => `
         <label style="display:inline-flex; align-items:center; gap:6px; margin-right:14px; font-weight:500;">
           <input type="checkbox" name="tchClsChk" value="${c.ClassID}" ${selectedCls.includes(c.ClassID) ? 'checked' : ''}>
-          ${escapeHtml(c.ClassName)} (Kelas ${escapeHtml(c.GradeLevel)})
+          ${escapeHtml(c.ClassName)} (${escapeHtml(formatLevel(c.GradeLevel))})
         </label>
       `).join('');
 
@@ -3794,7 +3794,7 @@
         return `
           <tr>
             <td><strong>${escapeHtml(c.ClassName)}</strong></td>
-            <td>Tingkat Kelas ${escapeHtml(c.GradeLevel)}</td>
+            <td>${escapeHtml(formatLevel(c.GradeLevel))}</td>
             <td>${c.Major ? `<span class="badge badge-blue">${escapeHtml(c.Major)}</span>` : '<span style="color:var(--text-muted);">-</span>'}</td>
             <td><span class="badge badge-green">${count} Siswa</span></td>
             <td>
@@ -3806,6 +3806,23 @@
       }).join('');
     }
 
+    // Angka 1-12 ditulis "Kelas 6", kode lain ditulis apa adanya
+    function formatLevel(level) {
+      const v = String(level || '').trim();
+      return /^\d{1,2}$/.test(v) ? 'Kelas ' + v : v;
+    }
+
+    // Saran tingkat/kode yang sudah pernah dipakai, untuk kolom isian bebas
+    function renderLevelDatalist(id) {
+      const used = [...(STATE.master.classes || []).map(c => c.GradeLevel), ...(STATE.master.banks || []).map(b => b.ClassLevel)];
+      return `<datalist id="${id}">${sortLevels(used).map(v => `<option value="${escapeHtml(v)}"></option>`).join('')}</datalist>`;
+    }
+
+    function sortLevels(levels) {
+      return Array.from(new Set(levels.map(v => String(v || '').trim()).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    }
+
     function getClassMajorById(classId) {
       const c = STATE.master.classes.find(x => String(x.ClassID) === String(classId));
       return (c && c.Major) ? String(c.Major) : '';
@@ -3815,14 +3832,13 @@
       const c = STATE.master.classes.find(x => x.ClassID === classId) || {};
       const body = `
         <div class="form-group">
-          <label>Nama Kelas (Contoh: VII-A, X TKJ 1) *</label>
-          <input type="text" id="mdlClsName" class="form-control" value="${escapeHtml(c.ClassName || '')}" required>
+          <label for="mdlClsName">Nama Kelas *</label>
+          <input type="text" id="mdlClsName" class="form-control" maxlength="60" value="${escapeHtml(c.ClassName || '')}" placeholder="Bebas, contoh: Kelas 6, Paket Premium, TO-2027" required>
         </div>
         <div class="form-group">
-          <label>Tingkat Kelas *</label>
-          <select id="mdlClsLevel" class="form-control">
-            ${['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].map(lvl => `<option value="${lvl}" ${String(c.GradeLevel) === lvl ? 'selected' : ''}>Kelas ${lvl}</option>`).join('')}
-          </select>
+          <label for="mdlClsLevel">Tingkat atau Kode *</label>
+          <input type="text" id="mdlClsLevel" class="form-control" list="clsLevelList" maxlength="30" value="${escapeHtml(c.GradeLevel || '')}" placeholder="Contoh: 6, PREMIUM, TRYOUT-A" required>
+          ${renderLevelDatalist('clsLevelList')}
         </div>
         <div class="form-group">
           <label>Nama Jurusan / Kompetensi Keahlian (Opsional — Khusus SMK)</label>
@@ -3836,13 +3852,21 @@
       openUniversalModal(classId ? 'Edit Data Kelas' : 'Tambah Kelas Baru', body, footer);
     }
 
+    // Fungsi database lama gagal mengurutkan kode dengan lebih dari 9 angka
+    function isLevelSafe(level) {
+      if (level.replace(/\D/g, '').length <= 9) return true;
+      showToast('Tingkat atau kode maksimal berisi 9 angka.', 'warning');
+      return false;
+    }
+
     async function submitClassModal(classId) {
       const payload = {
         ClassID: classId,
         ClassName: document.getElementById('mdlClsName').value.trim(),
-        GradeLevel: document.getElementById('mdlClsLevel').value,
+        GradeLevel: document.getElementById('mdlClsLevel').value.trim(),
         Major: document.getElementById('mdlClsMajor') ? document.getElementById('mdlClsMajor').value.trim() : ''
       };
+      if (!isLevelSafe(payload.GradeLevel)) return;
       const res = await callBackend('saveClass', [STATE.token, payload], 'Menyimpan kelas...');
       if (res.success) {
         showToast(res.message, 'success');
@@ -3905,7 +3929,7 @@
             <input type="date" id="accUntil" class="form-control" value="${localDateStr(30)}">
           </div>
         </div>
-        <p id="accHelp" style="font-size:13px; color:var(--text-muted);">${note || ''}</p>`;
+        <p id="accHelp" style="margin-bottom:14px; font-size:13px; color:var(--text-muted);">${note || ''}</p>`;
     }
 
     function updateAccessFields() {
@@ -3989,7 +4013,7 @@
 
       const tbody = document.getElementById('studentsTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${showPw ? 9 : 8}" style="text-align:center; padding:20px;">Tidak ada data siswa yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${showPw ? 10 : 9}" style="text-align:center; padding:20px;">Tidak ada data siswa yang sesuai filter.</td></tr>`;
         return;
       }
 
@@ -4001,6 +4025,7 @@
           <td><span class="badge badge-blue">${escapeHtml(s.ClassName)}</span></td>
           <td>${escapeHtml(s.Username)}</td>
           ${showPw ? `<td><code style="font-weight:700; color:var(--primary-dark);">${escapeHtml(s.PlainPassword || s.NIS || '-')}</code></td>` : ''}
+          <td title="${escapeHtml(getPackageTitles(s))}">${getStudentPackageIds(s).length ? `<span class="badge badge-blue">${getStudentPackageIds(s).length} paket</span>` : '-'}</td>
           <td><span class="badge ${getAccessInfo(s).badge}">${escapeHtml(getAccessInfo(s).text)}</span></td>
           <td>${s.IsLoggedIn ? '<span class="badge badge-green">Aktif / Terkunci</span>' : '<span class="badge badge-gray">Offline</span>'}</td>
           <td>
@@ -4037,9 +4062,8 @@
 
     function openStudentModal(studentId = '') {
       const s = STATE.master.students.find(x => x.StudentID === studentId) || {};
-      const clsOptions = STATE.master.classes.map(c =>
-        `<option value="${c.ClassID}" ${String(s.ClassID) === String(c.ClassID) ? 'selected' : ''}>${escapeHtml(c.ClassName)}</option>`
-      ).join('');
+      const currentClass = STATE.master.classes.find(c => String(c.ClassID) === String(s.ClassID));
+      const clsOptions = STATE.master.classes.map(c => `<option value="${escapeHtml(c.ClassName)}"></option>`).join('');
 
       const body = `
         <div class="form-grid">
@@ -4056,8 +4080,9 @@
             <input type="text" id="mdlStdName" class="form-control" value="${escapeHtml(s.FullName || '')}" required>
           </div>
           <div class="form-group">
-            <label>Kelas *</label>
-            <select id="mdlStdClass" class="form-control">${clsOptions}</select>
+            <label for="mdlStdClass">Kelas atau Kode *</label>
+            <input type="text" id="mdlStdClass" class="form-control" list="stdClassList" maxlength="60" value="${escapeHtml(currentClass ? currentClass.ClassName : (s.ClassName || ''))}" placeholder="Pilih atau ketik baru" required>
+            <datalist id="stdClassList">${clsOptions}</datalist>
           </div>
           <div class="form-group">
             <label>Username Login (Default = NIS)</label>
@@ -4072,6 +4097,10 @@
         ${renderAccessFields(studentId
           ? [['KEEP', 'Tidak diubah'], ['EXTEND', 'Perpanjang'], ['DAYS', 'Mulai baru, sekian hari'], ['DATE', 'Sampai tanggal tertentu'], ['NONE', 'Tanpa batas']]
           : [['DAYS', 'Sekian hari sejak dibuka'], ['DATE', 'Sampai tanggal tertentu'], ['NONE', 'Tanpa batas']])}
+        <div class="form-group">
+          <label>Paket Soal untuk Pelanggan Ini</label>
+          ${renderPackageChecklist(getStudentPackageIds(s))}
+        </div>
       `;
       const footer = `
         <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
@@ -4081,16 +4110,114 @@
       updateAccessFields();
     }
 
+    // Memakai kelas yang namanya sama, atau membuat kelas baru dari teks yang diketik
+    async function findOrCreateClass(name) {
+      const find = () => (STATE.master.classes || []).find(c => String(c.ClassName).trim().toLowerCase() === name.toLowerCase());
+      if (find()) return find().ClassID;
+      const num = name.match(/^(?:kelas\s*)?(\d{1,2})(?!\d)/i);
+      const level = num ? num[1] : name.substring(0, 30);
+      if (!isLevelSafe(level)) return '';
+      const res = await callBackend('saveClass', [STATE.token, { ClassName: name, GradeLevel: level }], 'Membuat kelas ' + name + '...');
+      if (!res || !res.success) { showToast((res && res.message) || 'Kelas gagal dibuat.', 'error'); return ''; }
+      const bundle = await callBackend('getTeacherDashboardBundle', [STATE.token], null);
+      if (bundle && bundle.success) STATE.master.classes = bundle.classes || [];
+      if (!find()) { showToast('Kelas baru belum terbaca. Coba simpan sekali lagi.', 'warning'); return ''; }
+      return find().ClassID;
+    }
+
+    /* ---------- Paket soal per pelanggan (satu ujian = satu paket) ---------- */
+    function isPackageSupported() {
+      const st = STATE.master.students || [];
+      return st.length === 0 || 'ExamIDs' in st[0];
+    }
+
+    function getStudentPackageIds(s) {
+      const ids = String(s.ExamIDs || '').split(',').filter(Boolean);
+      return ids.filter(id => (STATE.master.exams || []).some(ex => ex.ExamID === id));
+    }
+
+    function countPackageHolders(examId) {
+      return (STATE.master.students || []).filter(s => String(s.ExamIDs || '').split(',').includes(examId)).length;
+    }
+
+    function getPackageTitles(s) {
+      const ids = getStudentPackageIds(s);
+      return (STATE.master.exams || []).filter(ex => ids.includes(ex.ExamID)).map(ex => ex.ExamTitle).join(', ');
+    }
+
+    function renderPackageChecklist(selectedIds) {
+      if (!isPackageSupported()) return '<p style="font-size:13px; color:var(--text-muted);">Paket per pelanggan belum tersedia karena database belum diperbarui.</p>';
+      const exams = STATE.master.exams || [];
+      if (exams.length === 0) return '<p style="font-size:13px; color:var(--text-muted);">Belum ada paket. Buat dulu di Manajemen Ujian.</p>';
+      return `
+        <input type="text" class="form-control" placeholder="Cari paket" aria-label="Cari paket" oninput="filterPackageChecklist(this.value)" style="margin-bottom:8px;">
+        <div class="package-list" id="packageList">${exams.map(ex => `
+          <label>
+            <input type="checkbox" name="pkgChk" value="${escapeHtml(ex.ExamID)}" ${selectedIds.includes(ex.ExamID) ? 'checked' : ''}>
+            <span><strong>${escapeHtml(ex.ExamTitle)}</strong><small>${escapeHtml(ex.SubjectName)}, ${ex.QuestionCount || 0} soal, ${escapeHtml(formatExamSchedule(ex))}${ex.Status === 'Draft' ? ' (Draft, belum tampil)' : ex.Status === 'Selesai' ? ' (Ditutup)' : ''}</small></span>
+          </label>`).join('')}
+        </div>`;
+    }
+
+    function filterPackageChecklist(text) {
+      const q = text.trim().toLowerCase();
+      document.querySelectorAll('#packageList label').forEach(l => l.classList.toggle('hidden', !l.textContent.toLowerCase().includes(q)));
+    }
+
+    function getCheckedPackageIds() {
+      return Array.from(document.querySelectorAll('input[name="pkgChk"]:checked')).map(el => el.value);
+    }
+
+    function openBulkPackageModal() {
+      const list = getFilteredStudents();
+      if (list.length === 0) { showToast('Tidak ada siswa di daftar.', 'warning'); return; }
+      const body = `
+        <p style="margin-bottom:14px;">Berlaku untuk <strong>${list.length} siswa</strong> yang sedang tampil di daftar. Gunakan pencarian atau filter untuk memilih siswa tertentu.</p>
+        <div class="form-group">
+          <label for="pkgMode">Tindakan</label>
+          <select id="pkgMode" class="form-control">
+            <option value="ADD">Tambahkan paket yang dicentang</option>
+            <option value="REMOVE">Cabut paket yang dicentang</option>
+            <option value="SET">Ganti semua paket dengan yang dicentang</option>
+          </select>
+        </div>
+        ${renderPackageChecklist([])}`;
+      const canSave = isPackageSupported() && (STATE.master.exams || []).length > 0;
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        ${canSave ? `<button class="btn btn-primary" onclick="submitBulkPackages()"><i class="fa-solid fa-check"></i> Terapkan ke ${list.length} Siswa</button>` : ''}`;
+      openUniversalModal('Atur Paket Soal', body, footer);
+      window._bulkPackageIds = list.map(s => s.StudentID);
+    }
+
+    async function submitBulkPackages() {
+      const mode = document.getElementById('pkgMode').value;
+      const ids = getCheckedPackageIds();
+      if (ids.length === 0 && mode !== 'SET') { showToast('Centang minimal satu paket.', 'warning'); return; }
+      if (ids.length === 0 && !confirm(`Cabut semua paket dari ${window._bulkPackageIds.length} siswa?`)) return;
+      const res = await callBackend('setStudentPackages', [STATE.token, { StudentIDs: window._bulkPackageIds, Mode: mode, ExamIDs: ids }], 'Mengatur paket soal...');
+      if (!res) return;
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeUniversalModal(); refreshTeacherData(); }
+    }
+
     async function submitStudentModal(studentId) {
       const access = readAccessPayload();
       if (!access) return;
+      const className = document.getElementById('mdlStdClass').value.trim();
+      const nis = document.getElementById('mdlStdNis').value.trim();
+      const fullName = document.getElementById('mdlStdName').value.trim();
+      if (!className || !nis || !fullName) { showToast('NIS, nama, dan kelas wajib diisi.', 'warning'); return; }
+      const classId = await findOrCreateClass(className);
+      if (!classId) return;
       const payload = {
         ...access,
+        ...(isPackageSupported() ? { ExamIDs: getCheckedPackageIds() } : {}),
         StudentID: studentId,
-        NIS: document.getElementById('mdlStdNis').value.trim(),
+        NIS: nis,
         NISN: document.getElementById('mdlStdNisn').value.trim(),
-        FullName: document.getElementById('mdlStdName').value.trim(),
-        ClassID: document.getElementById('mdlStdClass').value,
+        FullName: fullName,
+        ClassID: classId,
         Username: document.getElementById('mdlStdUser').value.trim(),
         Password: document.getElementById('mdlStdPass').value.trim()
       };
@@ -4188,7 +4315,7 @@
           <article class="bank-card">
             <div>
               <button type="button" class="bank-card-title" onclick="openBankWorkspace('${b.BankID}')">${escapeHtml(b.BankTitle)}</button>
-              <div class="bank-card-meta">${escapeHtml(b.SubjectName)}, Kelas ${escapeHtml(b.ClassLevel)}</div>
+              <div class="bank-card-meta">${escapeHtml(b.SubjectName)}, ${escapeHtml(formatLevel(b.ClassLevel))}</div>
             </div>
             <div class="bank-card-meta">
               ${b.Topic ? `<div>Topik: ${escapeHtml(b.Topic)}</div>` : ''}
@@ -4235,7 +4362,7 @@
       const b = getBankById(STATE.workBankId);
       document.getElementById('wsTitle').textContent = b ? b.BankTitle : 'Semua Soal';
       document.getElementById('wsMeta').textContent = b
-        ? [b.SubjectName, 'Kelas ' + b.ClassLevel, b.Topic, b.TeacherName].filter(Boolean).join(' • ')
+        ? [b.SubjectName, formatLevel(b.ClassLevel), b.Topic, b.TeacherName].filter(Boolean).join(' • ')
         : 'Cari dan kelola soal dari seluruh naskah.';
     }
 
@@ -4288,10 +4415,9 @@
             <select id="mdlBankSubject" class="form-control">${subjOpts}</select>
           </div>
           <div class="form-group">
-            <label>Tingkat Kelas *</label>
-            <select id="mdlBankLevel" class="form-control">
-              ${['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].map(l => `<option value="${l}" ${String(b.ClassLevel) === l ? 'selected' : ''}>Kelas ${l}</option>`).join('')}
-            </select>
+            <label for="mdlBankLevel">Tingkat atau Kode *</label>
+            <input type="text" id="mdlBankLevel" class="form-control" list="bankLevelList" maxlength="30" value="${escapeHtml(b.ClassLevel || '')}" placeholder="Contoh: 6, PREMIUM, TRYOUT-A" required>
+            ${renderLevelDatalist('bankLevelList')}
           </div>
           <div class="form-group">
             <label>Guru Penyusun</label>
@@ -4319,11 +4445,12 @@
         BankID: bankId,
         BankTitle: document.getElementById('mdlBankTitle').value.trim(),
         SubjectID: document.getElementById('mdlBankSubject').value,
-        ClassLevel: document.getElementById('mdlBankLevel').value,
+        ClassLevel: document.getElementById('mdlBankLevel').value.trim(),
         TeacherID: document.getElementById('mdlBankTeacher').value,
         Topic: document.getElementById('mdlBankTopic').value.trim(),
         LearningObjective: document.getElementById('mdlBankObjective').value.trim()
       };
+      if (!payload.ClassLevel) { showToast('Isi tingkat atau kode naskah.', 'warning'); return; }
       const res = await callBackend('saveQuestionBank', [STATE.token, payload], 'Menyimpan Bank Soal...');
       if (res.success) {
         showToast(res.message, 'success');
@@ -4426,7 +4553,7 @@
               <span class="badge badge-blue">${Q_TYPE_NAMES[q.QuestionType] || escapeHtml(q.QuestionType)}</span>
               <span>${escapeHtml(q.Difficulty || '-')}</span>
               <span>Bobot ${escapeHtml(String(q.Weight))}</span>
-              ${STATE.workBankId ? '' : `<span>${escapeHtml(q.BankTitle)}, ${escapeHtml(q.SubjectName)} Kelas ${escapeHtml(q.ClassLevel)}</span>`}
+              ${STATE.workBankId ? '' : `<span>${escapeHtml(q.BankTitle)}, ${escapeHtml(q.SubjectName)} ${escapeHtml(formatLevel(q.ClassLevel))}</span>`}
               <div class="q-item-actions">
                 <button class="btn btn-outline btn-sm" onclick="openQuestionModal('${q.QuestionID}')"><i class="fa-solid fa-pen"></i> Ubah</button>
                 <button class="btn btn-outline btn-sm" onclick="openQuestionModal('', '${q.QuestionID}')" title="Salin soal" aria-label="Salin soal"><i class="fa-solid fa-copy"></i></button>
@@ -5309,7 +5436,7 @@
       const sel = document.getElementById('ppBankSelect');
       if (!sel) return;
       sel.innerHTML = '<option value="">-- Pilih Bank Soal --</option>' +
-        (STATE.master.banks || []).map(b => `<option value="${escapeHtml(b.BankID)}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName || '')} - Kls ${escapeHtml(String(b.ClassLevel || ''))})</option>`).join('');
+        (STATE.master.banks || []).map(b => `<option value="${escapeHtml(b.BankID)}">${escapeHtml(b.BankTitle)} (${escapeHtml(b.SubjectName || '')} - ${escapeHtml(formatLevel(b.ClassLevel))})</option>`).join('');
     }
 
     async function loadPaperSourceFromBank() {
@@ -5322,7 +5449,7 @@
       const b = (STATE.master.banks || []).find(x => String(x.BankID) === String(bankId)) || {};
       document.getElementById('ppTitle').value = b.BankTitle || 'NASKAH SOAL';
       document.getElementById('ppSubject').value = b.SubjectName || '';
-      document.getElementById('ppClass').value = b.ClassLevel ? ('Kelas ' + b.ClassLevel) : '';
+      document.getElementById('ppClass').value = formatLevel(b.ClassLevel);
       if (info) info.textContent = window._paperQuestions.length + ' butir soal dimuat. Periksa pratinjau sebelum mencetak.';
       renderPrintPaperPreview();
     }
@@ -5559,7 +5686,8 @@
               <strong>${escapeHtml(ex.ExamTitle)}</strong>
               <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(ex.SubjectName)} • ${escapeHtml(ex.TeacherName)}</div>
             </td>
-            <td><span class="badge badge-blue">${escapeHtml(clsNames)}</span></td>
+            <td>${clsNames ? `<span class="badge badge-blue">${escapeHtml(clsNames)}</span>` : ''}
+              ${!clsNames || countPackageHolders(ex.ExamID) ? `<div style="font-size:12px; margin-top:4px;">Paket: ${countPackageHolders(ex.ExamID)} pelanggan</div>` : ''}</td>
             <td>
               <div>${escapeHtml(formatExamSchedule(ex))} ${escapeHtml(STATE.settings.TIMEZONE || 'WIB')}</div>
               ${isRangeExam(ex) ? '<span class="badge badge-green">Latihan mandiri</span>' : ''}
@@ -5729,8 +5857,9 @@
         </div>
 
         <div class="form-group">
-          <label>Kelas Peserta Ujian *</label>
-          <div style="padding:10px; border:1px solid var(--border); border-radius:8px;">${clsChecks}</div>
+          <label>Kelas Peserta Ujian</label>
+          <div style="padding:10px; border:1px solid var(--border); border-radius:8px;">${clsChecks || 'Belum ada kelas.'}</div>
+          <small style="color:var(--text-muted);">${isPackageSupported() ? 'Siswa di kelas yang dicentang langsung mendapat ujian ini. Untuk paket yang dijual per pelanggan, biarkan kosong, lalu berikan paketnya di Data Siswa.' : 'Pilih minimal satu kelas.'}</small>
         </div>
         <div id="examStudentSelectorWrapper" class="form-group hidden" style="background:#f8fafc; padding:12px; border:1px solid var(--border); border-radius:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -5919,6 +6048,10 @@
         ShowDiscussion: document.getElementById('mdlExShowDisc').checked
       };
 
+      if (selectedClasses.length === 0 && !isPackageSupported()) {
+        showToast('Pilih minimal satu kelas. Pada database lama, ujian tanpa kelas tampil ke semua siswa.', 'warning');
+        return;
+      }
       const schedErr = getExamScheduleError(payload, isRange);
       if (schedErr) { showToast(schedErr, 'warning'); return; }
 
@@ -6374,7 +6507,7 @@
       const st = res.student;
       document.getElementById('studentProfileBadge').textContent = `${st.NIS} - ${st.FullName}`;
       document.getElementById('studentWelcomeTitle').textContent = `Selamat Datang, ${st.FullName}!`;
-      document.getElementById('studentWelcomeMeta').textContent = `${/^kelas/i.test(st.ClassName) ? '' : 'Kelas '}${st.ClassName} • Pilih ujian untuk memulai`;
+      document.getElementById('studentWelcomeMeta').textContent = `${formatLevel(st.ClassName)} • Pilih ujian untuk memulai`;
 
       renderStudentAccessNotice(res.access, st);
 
@@ -8617,7 +8750,7 @@
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
       if (!ex) return;
       const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-      const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
+      const totalReg = STATE.master.students.filter(s => clsIds.includes('ALL') || clsIds.includes(String(s.ClassID)) || String(s.ExamIDs || '').split(',').includes(ex.ExamID)).length;
       const attended = ex.CompletedCount || 0;
       const attEl = document.getElementById('baAttendanceCount');
       if (attEl) attEl.value = `${attended} / ${totalReg}`;
@@ -10287,9 +10420,13 @@
       const bGrade = document.getElementById('filterBankGrade');
       if (bGrade) {
         const prev = bGrade.value;
-        const grades = Array.from(new Set((STATE.master.banks || []).map(b => String(b.ClassLevel || '')).filter(Boolean))).sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
-        bGrade.innerHTML = '<option value="">-- Semua Tingkat Kelas --</option>' +
-          grades.map(g => `<option value="${escapeHtml(g)}">Kelas ${escapeHtml(g)}</option>`).join('');
+        const levelOpts = '<option value="">-- Semua Tingkat / Kode --</option>' +
+          sortLevels((STATE.master.banks || []).map(b => b.ClassLevel)).map(g => `<option value="${escapeHtml(g)}">${escapeHtml(formatLevel(g))}</option>`).join('');
+        bGrade.innerHTML = levelOpts;
+        const qLevel = document.getElementById('filterQClassLevel');
+        const prevQ = qLevel.value;
+        qLevel.innerHTML = levelOpts;
+        qLevel.value = prevQ;
         bGrade.value = prev;
       }
       const eCls = document.getElementById('filterExamClass');
