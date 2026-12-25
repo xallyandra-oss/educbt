@@ -183,6 +183,11 @@
     #mdlExSchedSummary { margin-top: 10px !important; }
     @media (max-width: 420px) { .form-grid.exam-sched-grid { gap: 12px 10px; } .exam-sched-grid .form-control { padding-inline: 8px; } }
 
+    .access-notice { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 18px; padding: 14px 18px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 14.5px; line-height: 1.6; }
+    .access-notice[data-state="SOON"] { background: #fff8e1; border-color: #f0c84b; color: #4a3800; }
+    .access-notice[data-state="EXPIRED"] { background: #fdecec; border-color: #e5a0a0; color: #6b1a1a; }
+    .access-notice a { text-decoration: none; }
+
     /* ================= LAYOUT DASHBOARD GURU ================= */
     .app-layout {
       display: flex;
@@ -1632,9 +1637,20 @@
               <select id="filterStudentClass" class="form-control" onchange="renderStudentsTable()">
                 <option value="">-- Semua Kelas --</option>
               </select>
+              <select id="filterStudentAccess" class="form-control" onchange="renderStudentsTable()" aria-label="Saring masa aktif">
+                <option value="">-- Semua Masa Aktif --</option>
+                <option value="SOON">Habis dalam 7 hari</option>
+                <option value="EXPIRED">Sudah berakhir</option>
+                <option value="ACTIVE">Sedang aktif</option>
+                <option value="PENDING">Belum dibuka</option>
+                <option value="NONE">Tanpa batas</option>
+              </select>
               <label style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:12.5px; cursor:pointer; padding:6px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
                 <input type="checkbox" id="toggleShowStudentPassword" onchange="renderStudentsTable()"> Tampilkan Password
               </label>
+              <button class="btn btn-outline btn-sm admin-only-action" onclick="openBulkAccessModal()" title="Atur masa aktif semua siswa yang tampil di daftar">
+                <i class="fa-solid fa-calendar-check"></i> Atur Masa Aktif
+              </button>
               <button class="btn btn-outline btn-sm admin-only-action" onclick="handleResetLoginBulkStudents()" title="Reset login semua siswa pada kelas terpilih (atau semua kelas)">
                 <i class="fa-solid fa-unlock-keyhole"></i> Reset Login Massal
               </button>
@@ -1655,6 +1671,7 @@
                     <th>Kelas</th>
                     <th>Username Login</th>
                     <th id="thStudentPassword" class="hidden">Password</th>
+                    <th>Masa Aktif</th>
                     <th>Status Login</th>
                     <th>Aksi</th>
                   </tr>
@@ -2515,6 +2532,7 @@
         <div class="anbk-panel-icon"><i class="fa-solid fa-graduation-cap"></i></div>
         <h2 id="studentWelcomeTitle" class="anbk-panel-title">Selamat Datang, Peserta!</h2>
         <p id="studentWelcomeMeta" class="anbk-panel-sub">Pilih ujian untuk memulai</p>
+        <div id="studentAccessNotice" class="access-notice hidden"></div>
         <div id="studentAvailableExamsContainer"></div>
 
         <h3 class="section">Riwayat Ujian</h3>
@@ -3845,17 +3863,125 @@
     }
 
     /* ================= CRUD 4: DATA SISWA & IMPOR EXCEL ================= */
-    function renderStudentsTable() {
+    // Status masa aktif: NONE (tanpa batas), PENDING (belum dibuka), ACTIVE, SOON (<= 7 hari), EXPIRED
+    function getAccessInfo(s) {
+      if (!s.ExpiresAt) {
+        const days = parseInt(s.AccessDays, 10) || 0;
+        return days > 0
+          ? { code: 'PENDING', text: `${days} hari sejak dibuka`, badge: 'badge-blue' }
+          : { code: 'NONE', text: 'Tanpa batas', badge: 'badge-gray' };
+      }
+      const end = new Date(s.ExpiresAt);
+      const text = end.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const left = end - Date.now();
+      if (left < 0) return { code: 'EXPIRED', text: 'Berakhir ' + text, badge: 'badge-red' };
+      return { code: left <= 7 * 86400000 ? 'SOON' : 'ACTIVE', text: 's.d. ' + text, badge: left <= 7 * 86400000 ? 'badge-yellow' : 'badge-green' };
+    }
+
+    // Database lama belum punya kolom masa aktif
+    function isAccessSupported() {
+      const st = STATE.master.students || [];
+      return st.length === 0 || 'AccessDays' in st[0];
+    }
+
+    // Kolom isian masa aktif, dipakai di formulir siswa dan pengaturan massal
+    function renderAccessFields(options, note) {
+      if (!isAccessSupported()) {
+        return '<p style="font-size:13px; color:var(--text-muted);">Masa aktif akun belum tersedia karena database belum diperbarui.</p>';
+      }
+      return `
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="accMode">Masa Aktif Akun</label>
+            <select id="accMode" class="form-control" onchange="updateAccessFields()">${options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+          </div>
+          <div class="form-group" id="accDaysWrap">
+            <label for="accDays">Jumlah Hari</label>
+            <input type="number" id="accDays" class="form-control" list="accDaysList" value="30" min="1" max="3650">
+            <datalist id="accDaysList"><option value="30"></option><option value="90"></option><option value="180"></option><option value="365"></option></datalist>
+          </div>
+          <div class="form-group" id="accUntilWrap">
+            <label for="accUntil">Aktif Sampai Tanggal</label>
+            <input type="date" id="accUntil" class="form-control" value="${localDateStr(30)}">
+          </div>
+        </div>
+        <p id="accHelp" style="font-size:13px; color:var(--text-muted);">${note || ''}</p>`;
+    }
+
+    function updateAccessFields() {
+      const el = document.getElementById('accMode');
+      if (!el) return;
+      document.getElementById('accDaysWrap').classList.toggle('hidden', !['DAYS', 'EXTEND'].includes(el.value));
+      document.getElementById('accUntilWrap').classList.toggle('hidden', el.value !== 'DATE');
+      document.getElementById('accHelp').textContent = {
+        KEEP: 'Masa aktif tidak diubah.',
+        NONE: 'Akun bisa dipakai tanpa batas waktu.',
+        DAYS: 'Hitungan dimulai saat siswa pertama kali membuka akunnya.',
+        DATE: 'Akun berakhir pada akhir tanggal ini.',
+        EXTEND: 'Ditambahkan ke sisa masa aktif. Jika sudah berakhir, dihitung mulai hari ini. Akun tanpa batas tidak berubah.'
+      }[el.value];
+    }
+
+    // Mengembalikan isian masa aktif, atau null bila tidak valid
+    function readAccessPayload() {
+      const el = document.getElementById('accMode');
+      if (!el || el.value === 'KEEP') return {};
+      const p = { AccessMode: el.value };
+      if (['DAYS', 'EXTEND'].includes(el.value)) {
+        p.AccessDays = Number(document.getElementById('accDays').value);
+        if (!Number.isInteger(p.AccessDays) || p.AccessDays < 1 || p.AccessDays > 3650) {
+          showToast('Jumlah hari harus 1 sampai 3650.', 'warning');
+          return null;
+        }
+      } else if (el.value === 'DATE') {
+        p.AccessUntil = document.getElementById('accUntil').value;
+        if (!p.AccessUntil) { showToast('Isi tanggal akhir masa aktif.', 'warning'); return null; }
+      }
+      return p;
+    }
+
+    function openBulkAccessModal() {
+      const list = getFilteredStudents();
+      if (list.length === 0) { showToast('Tidak ada siswa di daftar.', 'warning'); return; }
+      const body = `
+        <p style="margin-bottom:14px;">Berlaku untuk <strong>${list.length} siswa</strong> yang sedang tampil di daftar. Gunakan pencarian atau filter untuk memilih siswa tertentu.</p>
+        ${renderAccessFields([['EXTEND', 'Perpanjang'], ['DAYS', 'Mulai baru, sekian hari'], ['DATE', 'Sampai tanggal tertentu'], ['NONE', 'Tanpa batas']])}`;
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        ${isAccessSupported() ? `<button class="btn btn-primary" onclick="submitBulkAccess()"><i class="fa-solid fa-check"></i> Terapkan ke ${list.length} Siswa</button>` : ''}`;
+      openUniversalModal('Atur Masa Aktif Akun', body, footer);
+      window._bulkAccessIds = list.map(s => s.StudentID);
+      updateAccessFields();
+    }
+
+    async function submitBulkAccess() {
+      const access = readAccessPayload();
+      if (!access) return;
+      const res = await callBackend('setStudentAccess', [STATE.token, { StudentIDs: window._bulkAccessIds, ...access }], 'Mengatur masa aktif...');
+      if (!res) return;
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeUniversalModal(); refreshTeacherData(); }
+    }
+
+    function getFilteredStudents() {
       const q = (document.getElementById('searchStudentInput').value || '').toLowerCase();
       const clsFilter = document.getElementById('filterStudentClass').value;
+      const accFilter = document.getElementById('filterStudentAccess').value;
 
-      const list = STATE.master.students.filter(s => {
+      return STATE.master.students.filter(s => {
         if (clsFilter && String(s.ClassID) !== String(clsFilter)) return false;
+        if (accFilter) {
+          const code = getAccessInfo(s).code;
+          if (code !== accFilter && !(accFilter === 'ACTIVE' && code === 'SOON')) return false;
+        }
         return String(s.FullName).toLowerCase().includes(q) ||
                String(s.NIS).toLowerCase().includes(q) ||
                String(s.NISN || '').toLowerCase().includes(q);
       });
+    }
 
+    function renderStudentsTable() {
+      const list = getFilteredStudents();
       const showPwChk = document.getElementById('toggleShowStudentPassword');
       const showPw = Boolean(showPwChk && showPwChk.checked);
       const thPw = document.getElementById('thStudentPassword');
@@ -3863,7 +3989,7 @@
 
       const tbody = document.getElementById('studentsTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${showPw ? 8 : 7}" style="text-align:center; padding:20px;">Tidak ada data siswa yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${showPw ? 9 : 8}" style="text-align:center; padding:20px;">Tidak ada data siswa yang sesuai filter.</td></tr>`;
         return;
       }
 
@@ -3875,6 +4001,7 @@
           <td><span class="badge badge-blue">${escapeHtml(s.ClassName)}</span></td>
           <td>${escapeHtml(s.Username)}</td>
           ${showPw ? `<td><code style="font-weight:700; color:var(--primary-dark);">${escapeHtml(s.PlainPassword || s.NIS || '-')}</code></td>` : ''}
+          <td><span class="badge ${getAccessInfo(s).badge}">${escapeHtml(getAccessInfo(s).text)}</span></td>
           <td>${s.IsLoggedIn ? '<span class="badge badge-green">Aktif / Terkunci</span>' : '<span class="badge badge-gray">Offline</span>'}</td>
           <td>
             <button class="btn btn-warning btn-sm" onclick="handleResetStudentLogin('${s.StudentID}', '${escapeHtml(s.FullName)}')" title="Reset Login Siswa"><i class="fa-solid fa-unlock-keyhole"></i></button>
@@ -3941,16 +4068,24 @@
             <input type="password" id="mdlStdPass" class="form-control" placeholder="${studentId ? 'Kosongkan jika tidak diubah' : 'Default sama dengan NIS'}">
           </div>
         </div>
+        ${studentId ? `<p style="margin-bottom:12px;">Masa aktif sekarang: <strong>${escapeHtml(getAccessInfo(s).text)}</strong></p>` : ''}
+        ${renderAccessFields(studentId
+          ? [['KEEP', 'Tidak diubah'], ['EXTEND', 'Perpanjang'], ['DAYS', 'Mulai baru, sekian hari'], ['DATE', 'Sampai tanggal tertentu'], ['NONE', 'Tanpa batas']]
+          : [['DAYS', 'Sekian hari sejak dibuka'], ['DATE', 'Sampai tanggal tertentu'], ['NONE', 'Tanpa batas']])}
       `;
       const footer = `
         <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
         <button class="btn btn-primary" onclick="submitStudentModal('${studentId}')"><i class="fa-solid fa-check"></i> Simpan Siswa</button>
       `;
       openUniversalModal(studentId ? 'Edit Data Siswa' : 'Tambah Siswa Baru', body, footer);
+      updateAccessFields();
     }
 
     async function submitStudentModal(studentId) {
+      const access = readAccessPayload();
+      if (!access) return;
       const payload = {
+        ...access,
         StudentID: studentId,
         NIS: document.getElementById('mdlStdNis').value.trim(),
         NISN: document.getElementById('mdlStdNisn').value.trim(),
@@ -3980,9 +4115,9 @@
 
     function downloadStudentExcelTemplate() {
       const sampleData = [
-        { NIS: '2026001', NISN: '0091234561', Nama: 'Ahmad Fauzan', Kelas: 'VII-A', Username: '2026001', Password: '2026001' },
-        { NIS: '2026002', NISN: '0091234562', Nama: 'Siti Rahmawati', Kelas: 'VII-A', Username: '2026002', Password: '2026002' },
-        { NIS: '2026003', NISN: '0091234563', Nama: 'Budi Santoso', Kelas: 'VII-B', Username: '2026003', Password: '2026003' }
+        { NIS: '2026001', NISN: '0091234561', Nama: 'Ahmad Fauzan', Kelas: 'VII-A', Username: '2026001', Password: '2026001', MasaAktifHari: 30 },
+        { NIS: '2026002', NISN: '0091234562', Nama: 'Siti Rahmawati', Kelas: 'VII-A', Username: '2026002', Password: '2026002', MasaAktifHari: 30 },
+        { NIS: '2026003', NISN: '0091234563', Nama: 'Budi Santoso', Kelas: 'VII-B', Username: '2026003', Password: '2026003', MasaAktifHari: 30 }
       ];
       const ws = XLSX.utils.json_to_sheet(sampleData);
       const wb = XLSX.utils.book_new();
@@ -6239,7 +6374,9 @@
       const st = res.student;
       document.getElementById('studentProfileBadge').textContent = `${st.NIS} - ${st.FullName}`;
       document.getElementById('studentWelcomeTitle').textContent = `Selamat Datang, ${st.FullName}!`;
-      document.getElementById('studentWelcomeMeta').textContent = `Kelas ${st.ClassName} • Pilih ujian untuk memulai`;
+      document.getElementById('studentWelcomeMeta').textContent = `${/^kelas/i.test(st.ClassName) ? '' : 'Kelas '}${st.ClassName} • Pilih ujian untuk memulai`;
+
+      renderStudentAccessNotice(res.access, st);
 
       const container = document.getElementById('studentAvailableExamsContainer');
       const exams = res.availableExams || [];
@@ -6260,7 +6397,7 @@
             </button>`;
           } else {
             actionBtn = `<button class="anbk-pill ghost" disabled>
-              <i class="fa-solid fa-lock"></i> ${ex.AttemptsUsed >= ex.MaxAttempts ? 'Sudah Selesai Dikerjakan' : 'Belum Dibuka / Jadwal Tutup'}
+              <i class="fa-solid fa-lock"></i> ${res.access && !res.access.active ? 'Masa Aktif Berakhir' : ex.AttemptsUsed >= ex.MaxAttempts ? 'Sudah Selesai Dikerjakan' : 'Belum Dibuka / Jadwal Tutup'}
             </button>`;
           }
 
@@ -6307,6 +6444,22 @@
           </tr>
         `).join('');
       }
+    }
+
+    // Info masa aktif di beranda siswa; tombol WhatsApp muncul bila tinggal 7 hari atau sudah berakhir
+    function renderStudentAccessNotice(access, student) {
+      const box = document.getElementById('studentAccessNotice');
+      box.classList.toggle('hidden', !(access && access.expiresAt));
+      if (!access || !access.expiresAt) return;
+      const code = access.active ? getAccessInfo({ ExpiresAt: access.expiresAt }).code : 'EXPIRED';
+      const date = new Date(access.expiresAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const wa = normalizeWhatsAppNumber((parseV51Config().org || {}).wa);
+      const msg = `Halo, saya ingin memperpanjang akun latihan atas nama ${student.FullName} (${student.NIS}).`;
+      box.dataset.state = code;
+      box.innerHTML = `<div>${code === 'EXPIRED'
+        ? `<strong>Masa aktif akun berakhir pada ${date}.</strong><br>Hasil latihanmu tetap tersimpan. Perpanjang akun untuk mulai latihan lagi.`
+        : `Akun aktif sampai <strong>${date}</strong>.`}</div>
+        ${wa && code !== 'ACTIVE' ? `<a class="anbk-pill green" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}"><i class="fa-brands fa-whatsapp"></i> Perpanjang akun</a>` : ''}`;
     }
 
     // Layar siswa: 'home' (pilih ujian), 'confirm' (Konfirmasi Tes), 'review' (reviu hasil)
