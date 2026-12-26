@@ -1,5 +1,6 @@
 -- Akun otomatis setelah pembelian di Lynk.id.
 -- Pembayaran diterima fungsi "lynk-webhook", akun dibuat di sini, lalu pembeli mengambilnya di halaman login (?ambil).
+-- Tanpa webhook, admin menambah pesanan sendiri di menu Pembelian; pembeli tetap mengambil akunnya di halaman yang sama.
 -- Akun masuk ke kelas "TKA SD" atau "TKA SMP". Paket yang didapat = ujian yang dipilih untuk kelas itu.
 -- Jalankan sekali di Supabase > SQL Editor, SETELAH file 006. Aman dijalankan ulang.
 -- Jika ada bagian yang tidak cocok, seluruh perubahan dibatalkan otomatis.
@@ -43,6 +44,11 @@ on conflict do nothing;
 create or replace function public.cbt_rapikan_telepon(t text)
 returns text language sql immutable as $f$
   select regexp_replace(regexp_replace(coalesce(t, ''), '\D', '', 'g'), '^(0|620)', '62');
+$f$;
+
+create or replace function public.cbt_rapikan_ref(t text)
+returns text language sql immutable as $f$
+  select lower(regexp_replace(coalesce(t, ''), '[^A-Za-z0-9]', '', 'g'));
 $f$;
 
 -- Produk dikenali dari kata utuh pada judul. Kosong bila tidak ada atau lebih dari satu yang cocok.
@@ -101,9 +107,14 @@ begin
     return jsonb_build_object('ok', true, 'dilewati', true);
   end if;
   if v_ref = '' or jsonb_typeof(m->'items') is distinct from 'array' then raise exception 'Data pesanan tidak lengkap.'; end if;
+  perform pg_advisory_xact_lock(hashtext('cbt_pembelian'));
   insert into public.cbt_lynk_status values ('PEMBAYARAN', now())
   on conflict (jenis) do update set waktu = now(), jumlah = public.cbt_lynk_status.jumlah + 1;
 
+  -- Pesanan yang sudah ditambahkan admin (item bernomor minus) tidak dibuatkan akun lagi
+  if exists (select 1 from public.cbt_pembelian where item < 0 and public.cbt_rapikan_ref(ref) = public.cbt_rapikan_ref(v_ref)) then
+    return jsonb_build_object('ok', true, 'akun', 0);
+  end if;
   for it in select * from jsonb_array_elements(m->'items') loop
     n := case when coalesce(it->>'qty', '') ~ '^\d{1,6}$' then greatest((it->>'qty')::int, 1) else 1 end;
     v_kode := public.cbt_kenali_produk(it->>'title');
@@ -132,7 +143,7 @@ returns jsonb language plpgsql security definer set search_path to 'public' as $
 declare
   h jsonb := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::jsonb;
   v_ip text := coalesce(h->>'cf-connecting-ip', split_part(h->>'x-forwarded-for', ',', 1), '');
-  v_ref text := lower(regexp_replace(coalesce(p->>'pesanan', ''), '[^A-Za-z0-9]', '', 'g'));
+  v_ref text := public.cbt_rapikan_ref(p->>'pesanan');
   v_kontak text := lower(trim(coalesce(p->>'kontak', '')));
   v_telp text := public.cbt_rapikan_telepon(p->>'kontak');
   v_ids bigint[]; v_akun jsonb; v_sisa int;
@@ -145,13 +156,13 @@ begin
     return jsonb_build_object('success', false, 'message', 'Terlalu banyak percobaan. Silakan coba lagi 1 jam lagi.');
   end if;
   select array_agg(id) into v_ids from (
-    select id, lower(regexp_replace(ref, '[^A-Za-z0-9]', '', 'g')) r from public.cbt_pembelian
+    select id, public.cbt_rapikan_ref(ref) r from public.cbt_pembelian
     where (email <> '' and email = v_kontak) or (length(v_telp) >= 9 and telepon = v_telp)
   ) x where v_ref in (r, right(r, length(v_ref)), left(r, length(v_ref)));
   if v_ids is null then
     insert into public.cbt_ambil_gagal (ip) values (v_ip);
     return jsonb_build_object('success', false, 'message',
-      'Pesanan belum ditemukan. Periksa nomor pesanan dan email atau nomor WhatsApp-nya. Jika baru saja membayar, tunggu 2 menit lalu coba lagi.');
+      'Pesanan belum ditemukan. Periksa nomor pesanan dan email atau nomor WhatsApp-nya. Jika baru saja membayar, akun mungkin masih disiapkan. Silakan coba lagi nanti.');
   end if;
   if coalesce(p->>'reset', '') = 'true' then
     delete from public.user_sessions where "UserID" in (
@@ -169,12 +180,37 @@ end $f$;
 
 create or replace function public.cbt_admin_pembelian(p_aksi text, p_sess jsonb, p jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public' as $f$
-declare v_kata text; v_hari int;
+declare v_kata text; v_ref text; v_email text; v_telp text; v_no int; v_id bigint; n int;
 begin
   if not coalesce((p_sess->>'IsAdmin')::boolean, false) or coalesce((p_sess->>'IsProctor')::boolean, false) then
     raise exception 'Akses Ditolak: Fitur ini hanya untuk Administrator.';
   end if;
-  if p_aksi = 'prosesPembelian' then
+  if p_aksi = 'prosesPembelian' and p->>'id' is null then
+    -- Pesanan yang ditambahkan admin
+    v_ref := public.cbt_rapikan_ref(p->>'pesanan');
+    v_email := lower(trim(coalesce(p->>'email', '')));
+    v_telp := public.cbt_rapikan_telepon(p->>'telepon');
+    select x.no into v_no from (select kode, row_number() over (order by kode) no from public.cbt_produk_lynk) x where x.kode = p->>'kode';
+    if length(v_ref) < 8 then return jsonb_build_object('success', false, 'message', 'Nomor pesanan minimal 8 huruf atau angka.'); end if;
+    if v_email = '' and v_telp = '' then return jsonb_build_object('success', false, 'message', 'Isi email atau nomor WhatsApp pembeli.'); end if;
+    if v_email <> '' and v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then return jsonb_build_object('success', false, 'message', 'Email pembeli belum benar.'); end if;
+    if v_telp <> '' and length(v_telp) not between 9 and 15 then return jsonb_build_object('success', false, 'message', 'Nomor WhatsApp pembeli belum benar.'); end if;
+    if v_no is null then return jsonb_build_object('success', false, 'message', 'Pilih produk SD atau SMP.'); end if;
+    if coalesce(p->>'jumlah', '1') !~ '^\d{1,2}$' or (coalesce(p->>'jumlah', '1'))::int not between 1 and 20 then
+      return jsonb_build_object('success', false, 'message', 'Jumlah akun 1 sampai 20.');
+    end if;
+    perform pg_advisory_xact_lock(hashtext('cbt_pembelian'));
+    if exists (select 1 from public.cbt_pembelian where public.cbt_rapikan_ref(ref) = v_ref and (item >= 0 or item = -v_no)) then
+      return jsonb_build_object('success', false, 'message', 'Pesanan ini sudah ada di riwayat pembelian.');
+    end if;
+    for n in 1..(coalesce(p->>'jumlah', '1'))::int loop
+      insert into public.cbt_pembelian (ref, item, unit, judul, nama, email, telepon, status)
+      values (left(trim(p->>'pesanan'), 100), -v_no, n, 'Ditambahkan admin: ' || (p->>'kode'), left(trim(coalesce(p->>'nama', '')), 120), left(v_email, 200), v_telp, 'PERLU_DICEK')
+      returning id into v_id;
+      perform public.cbt_buat_akun_pembelian(v_id, p->>'kode');
+    end loop;
+    return jsonb_build_object('success', true, 'message', 'Akun sudah dibuat. Pembeli bisa mengambilnya sekarang.');
+  elsif p_aksi = 'prosesPembelian' then
     perform public.cbt_buat_akun_pembelian((p->>'id')::bigint, p->>'kode');
     return jsonb_build_object('success', true, 'message', 'Akun berhasil dibuat.');
   elsif p_aksi = 'saveProdukLynk' then
@@ -197,7 +233,7 @@ end $f$;
 
 do $$ declare r record; begin
   for r in select oid::regprocedure f, proname from pg_proc where pronamespace = 'public'::regnamespace and proname in
-    ('cbt_rapikan_telepon','cbt_kenali_produk','cbt_buat_akun_pembelian','cbt_terima_lynk','cbt_ambil_akun','cbt_admin_pembelian') loop
+    ('cbt_rapikan_telepon','cbt_rapikan_ref','cbt_kenali_produk','cbt_buat_akun_pembelian','cbt_terima_lynk','cbt_ambil_akun','cbt_admin_pembelian') loop
     execute format('revoke all on function %s from public, anon, authenticated', r.f);
     if r.proname = 'cbt_terima_lynk' then execute format('grant execute on function %s to service_role', r.f); end if;
   end loop;

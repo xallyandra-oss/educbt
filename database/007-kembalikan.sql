@@ -15,5 +15,6 @@ drop function public.cbt_terima_lynk(jsonb);
 drop function public.cbt_buat_akun_pembelian(bigint, text);
 drop function public.cbt_kenali_produk(text);
 drop function public.cbt_rapikan_telepon(text);
+drop function public.cbt_rapikan_ref(text);
 commit;
 select 'Berhasil: akun otomatis Lynk.id sudah dicabut.' as hasil;
