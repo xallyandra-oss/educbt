@@ -3512,6 +3512,11 @@
       const res = await callBackend('getPembelian', [STATE.token, {}], 'Memuat pembelian...');
       if (!res || !res.success) { showToast((res && res.message) || 'Pembelian gagal dimuat.', 'error'); return; }
       STATE.orders = res;
+      STATE.cashiers = null;
+      if (STATE.settings.KASIR) {
+        const k = await callBackend('getKasir', [STATE.token, {}], null);
+        if (k && k.success) STATE.cashiers = k.kasir;
+      }
       renderOrders();
     }
 
@@ -3535,7 +3540,7 @@
         <tr>
           <td>${escapeHtml(time(o.dibuat))}</td>
           <td><b>${escapeHtml(o.nama || '-')}</b><br><small>${escapeHtml([o.email, o.telepon].filter(Boolean).join(' · '))}</small></td>
-          <td>${escapeHtml(o.judul)}<br><small>No. ${escapeHtml(o.ref)}</small></td>
+          <td>${escapeHtml(o.judul)}<br><small>No. ${escapeHtml(o.ref)}${o.kasir ? ' · ' + escapeHtml(o.kasir) : ''}</small></td>
           <td>${o.username ? `${escapeHtml(o.username)}<br><small>${escapeHtml(o.sandi)}</small>` : (o.StudentID ? 'Akun sudah dihapus' : '-')}</td>
           <td>${o.status !== 'SELESAI' ? `<span class="badge badge-red">Perlu dicek</span><br><small>${escapeHtml(o.catatan)}</small>`
             : (o.diambil ? '<span class="badge badge-green">Sudah diambil</span>' : '<span class="badge badge-gray">Belum diambil</span>')}</td>
@@ -3551,11 +3556,67 @@
           <div class="card-title" style="margin-bottom:12px;">Produk</div>
           <div class="table-responsive"><table class="data-table"><thead><tr><th>Kelas untuk pembeli</th><th>Kata di judul produk Lynk.id</th><th>Masa aktif</th><th>Paket soal</th><th>Aksi</th></tr></thead><tbody>${products}</tbody></table></div>
         </div>
+        ${STATE.cashiers ? cashierCard() : ''}
         <div class="card">
           <div class="card-title" style="margin-bottom:12px;">Riwayat pembelian</div>
           <div class="table-responsive"><table class="data-table"><thead><tr><th>Waktu</th><th>Pembeli</th><th>Produk</th><th>Akun</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Belum ada pembelian.</td></tr>'}</tbody></table></div>
         </div>`;
+    }
+
+    /* ---------- Akun kasir (halaman /kasir/) ---------- */
+    function cashierCard() {
+      const url = new URL('kasir/', location.href.split(/[?#]/)[0]).href;
+      const rows = STATE.cashiers.map(k => `
+        <tr>
+          <td><b>${escapeHtml(k.nama)}</b></td>
+          <td>${escapeHtml(k.username)}</td>
+          <td>${k.aktif ? '<span class="badge badge-green">Aktif</span>' : '<span class="badge badge-gray">Nonaktif</span>'}</td>
+          <td>${k.terakhir_masuk ? escapeHtml(new Date(k.terakhir_masuk).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })) : 'Belum pernah'}</td>
+          <td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="openCashierModal(${Number(k.id)})"><i class="fa-solid fa-pen"></i> Ubah</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCashier(${Number(k.id)})"><i class="fa-solid fa-trash"></i> Hapus</button></td>
+        </tr>`).join('');
+      return `
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div><div class="card-title">Kasir</div><small style="color:var(--text-muted);">Kasir masuk di <a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>. Kasir hanya bisa membuat dan mengirim akun pelanggan.</small></div>
+            <button class="btn btn-primary btn-sm" onclick="openCashierModal()"><i class="fa-solid fa-plus"></i> Tambah kasir</button>
+          </div>
+          <div class="table-responsive"><table class="data-table"><thead><tr><th>Nama</th><th>Username</th><th>Status</th><th>Terakhir masuk</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" style="text-align:center;">Belum ada kasir.</td></tr>'}</tbody></table></div>
+        </div>`;
+    }
+
+    function openCashierModal(id) {
+      const k = STATE.cashiers.find(x => x.id === id) || { nama: '', username: '', aktif: true };
+      openUniversalModal(id ? 'Ubah Kasir' : 'Tambah Kasir', `
+        <form id="cashierForm" onsubmit="submitCashier(event, ${id ? Number(id) : 'null'})">
+          <div class="form-group"><label for="mdlKsrName">Nama kasir *</label><input type="text" id="mdlKsrName" class="form-control" required maxlength="80" autocomplete="off" value="${escapeHtml(k.nama)}"></div>
+          <div class="form-group"><label for="mdlKsrUser">Username *</label><input type="text" id="mdlKsrUser" class="form-control" required minlength="4" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" value="${escapeHtml(k.username)}"></div>
+          <div class="form-group"><label for="mdlKsrPass">${id ? 'Password baru' : 'Password *'}</label><input type="text" id="mdlKsrPass" class="form-control" ${id ? '' : 'required'} minlength="8" maxlength="72" autocomplete="off" spellcheck="false">
+            <small style="color:var(--text-muted);">Minimal 8 karakter.${id ? ' Kosongkan bila tidak diganti.' : ' Catat sekarang, karena password tidak ditampilkan lagi.'}</small></div>
+          ${id ? `<label><input type="checkbox" id="mdlKsrActive" ${k.aktif ? 'checked' : ''}> Kasir boleh masuk</label>` : ''}
+        </form>`,
+        `<button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button><button class="btn btn-primary" type="submit" form="cashierForm"><i class="fa-solid fa-check"></i> Simpan</button>`);
+      document.getElementById('mdlKsrName').focus();
+    }
+
+    async function submitCashier(e, id) {
+      e.preventDefault();
+      const active = document.getElementById('mdlKsrActive');
+      const res = await callBackend('saveKasir', [STATE.token, { id, nama: document.getElementById('mdlKsrName').value, username: document.getElementById('mdlKsrUser').value, password: document.getElementById('mdlKsrPass').value, aktif: active ? active.checked : true }], 'Menyimpan kasir...');
+      if (!res) return;
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeUniversalModal(); loadOrders(); }
+    }
+
+    async function deleteCashier(id) {
+      const k = STATE.cashiers.find(x => x.id === id);
+      if (!confirm('Hapus kasir "' + k.nama + '"? Akun pelanggan yang sudah dibuat tidak ikut terhapus.')) return;
+      const res = await callBackend('deleteKasir', [STATE.token, { id }], 'Menghapus kasir...');
+      if (!res) return;
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) loadOrders();
     }
 
     function orderMessage(o) {

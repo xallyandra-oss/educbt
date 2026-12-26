@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Kasir EduCBT</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+  :root { --biru: #1d4ed8; --tua: #1e3a8a; --teks: #0f172a; --redup: #56637a; --garis: #d6deea; --latar: #eef2f8; --kartu: #fff; --hijau: #15803d; --merah: #b91c1c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--latar); color: var(--teks); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, p { margin: 0; }
+  h2 { font-size: 1.1rem; }
+  header { background: var(--tua); color: #fff; }
+  header div { max-width: 1080px; margin: auto; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 1.1rem; flex: 1; }
+  header span { font-size: .9rem; opacity: .85; overflow-wrap: anywhere; }
+  main { max-width: 1080px; margin: auto; padding: 16px; display: grid; gap: 16px; align-items: start; }
+  @media (min-width: 900px) { main.kerja { grid-template-columns: 380px minmax(0, 1fr); } }
+  main.masuk { max-width: 400px; padding-top: 10vh; }
+  section, .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; padding: 18px; min-width: 0; }
+  label, legend { display: block; font-weight: 600; font-size: .92rem; margin: 14px 0 5px; padding: 0; }
+  small { color: var(--redup); font-size: .85rem; }
+  input { width: 100%; font: inherit; color: inherit; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; min-height: 44px; }
+  fieldset { border: 0; margin: 12px 0 0; padding: 0; }
+  .pilihan { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pilihan label { margin: 0; border: 1px solid #94a3b8; border-radius: 8px; padding: 10px 12px; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; }
+  .pilihan label:has(:checked) { border-color: var(--biru); background: #e8effd; }
+  .pilihan label:has(:disabled) { opacity: .65; cursor: not-allowed; }
+  .pilihan input { width: 18px; min-height: 18px; height: 18px; margin: 0; accent-color: var(--biru); }
+  .pilihan small { grid-column: 2; font-weight: 400; }
+  button, .tombol { font: inherit; font-weight: 600; min-height: 44px; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--biru); background: var(--biru); color: #fff; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+  button.garis, .tombol.garis { background: #fff; color: var(--biru); }
+  .tombol.wa { background: var(--hijau); border-color: var(--hijau); }
+  button:disabled { opacity: .6; cursor: wait; }
+  header button { background: transparent; border-color: #ffffff80; }
+  button.lebar { width: 100%; margin-top: 18px; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .pesan { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #fee2e2; color: #7f1d1d; }
+  .pesan.baik { background: #dcfce7; color: #14532d; }
+  .aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .daftar { display: grid; gap: 12px; margin-top: 14px; }
+  .kartu { padding: 14px; }
+  .kartu.baru { border: 2px solid var(--hijau); }
+  .atas { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+  .atas b, .kartu small { overflow-wrap: anywhere; }
+  .tanda { flex: none; font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: #fef3c7; color: #78350f; }
+  .tanda.baik { background: #dcfce7; color: #14532d; }
+  .akun { margin: 10px 0 0; padding: 8px 12px; background: var(--latar); border-radius: 8px; font-variant-numeric: tabular-nums; }
+  .akun div { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+</style>
+</head>
+<body>
+<header><div><h1>Kasir EduCBT</h1><span id="nama"></span><button type="button" id="keluar" hidden>Keluar</button></div></header>
+
+<main class="masuk" id="halMasuk" hidden>
+  <section>
+    <h2>Masuk sebagai kasir</h2>
+    <form id="formMasuk">
+      <label for="username">Username</label><input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button class="lebar">Masuk</button>
+      <p class="pesan" id="pesanMasuk" role="alert" hidden></p>
+    </form>
+  </section>
+</main>
+
+<main class="kerja" id="halKerja" hidden>
+  <section>
+    <h2>Buat akun pelanggan</h2>
+    <form id="formPesan" autocomplete="off">
+      <fieldset><legend>Paket</legend><div class="pilihan" id="produk"></div></fieldset>
+      <label for="pesanan">Nomor pesanan Lynk.id</label><input id="pesanan" maxlength="100" spellcheck="false" aria-describedby="ketPesanan">
+      <small id="ketPesanan">Salin persis dari Lynk.id. Kosongkan hanya jika pembayaran tidak lewat Lynk.id.</small>
+      <label for="pembeli">Nama pembeli</label><input id="pembeli" maxlength="80" required>
+      <label for="telepon">Nomor WhatsApp</label><input id="telepon" type="tel" maxlength="25">
+      <label for="email">Email</label><input id="email" type="email" maxlength="200" aria-describedby="ketKontak">
+      <small id="ketKontak">Isi nomor WhatsApp, email, atau keduanya.</small>
+      <label for="jumlah">Jumlah akun</label><input id="jumlah" type="number" min="1" max="20" value="1" required>
+      <button class="lebar">Buat akun</button>
+      <p class="pesan" id="pesanForm" role="alert" hidden></p>
+    </form>
+  </section>
+  <section>
+    <h2>Akun pelanggan</h2>
+    <label for="cari">Cari</label><input id="cari" type="search" placeholder="Nama, nomor pesanan, email, atau WhatsApp">
+    <div class="daftar" id="daftar" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+// Sama dengan SUPABASE_CONFIG di index.html utama
+const SUPABASE_URL = 'https://sxnqnfgjoirigjkcfjng.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Dnt__-qDiPCk4cvJV54-Pw_z1O2hAJX';
+const SESI = 'EDUCBT_KASIR_TOKEN';
+const $ = id => document.getElementById(id);
+const aman = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let token = localStorage.getItem(SESI) || '', data = null, grup = [], baru = '';
+
+async function api(aksi, isi = {}) {
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/cbt_api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+      body: JSON.stringify({ p_action: aksi, p_args: [token, isi] })
+    });
+    if (!r.ok) throw new Error(r.status);
+    const h = await r.json();
+    if (/^Action tidak dikenali/.test(h.message || '')) h.message = 'Halaman kasir belum aktif. Minta admin menjalankan 008-kasir.sql di Supabase.';
+    if (h.keluar) tutup(h.message);
+    return h;
+  } catch (e) {
+    return { success: false, message: 'Belum bisa terhubung. Periksa internet, lalu coba lagi.' };
+  }
+}
+
+function pesan(id, teks, baik) {
+  $(id).textContent = teks || '';
+  $(id).hidden = !teks;
+  $(id).classList.toggle('baik', !!baik);
+}
+
+function tutup(teks) {
+  token = ''; data = null; grup = []; baru = '';
+  localStorage.removeItem(SESI);
+  $('daftar').innerHTML = ''; $('nama').textContent = ''; $('formPesan').reset(); pesan('pesanForm');
+  $('halKerja').hidden = $('keluar').hidden = true;
+  $('halMasuk').hidden = false;
+  pesan('pesanMasuk', teks);
+}
+
+async function muat() {
+  const h = await api('kasirData');
+  if (h.keluar) return;
+  $('halMasuk').hidden = true;
+  $('halKerja').hidden = $('keluar').hidden = false;
+  if (!h.success) { pesan('pesanForm', h.message); return; }
+  data = h;
+  $('nama').textContent = h.nama;
+  const lama = document.querySelector('[name=produk]:checked')?.value;
+  $('produk').innerHTML = h.produk.map(p => `<label><input type="radio" name="produk" value="${aman(p.kode)}" required ${p.ujian ? '' : 'disabled'} ${p.kode === lama ? 'checked' : ''}>${aman(p.kelas)}<small>${p.ujian ? `${p.ujian} paket soal, ${p.hari} hari` : 'Belum ada paket soal'}</small></label>`).join('');
+  // Satu pesanan bisa berisi beberapa akun; ditampilkan dan dikirim bersama
+  const peta = new Map();
+  h.pembelian.forEach(o => { const k = o.ref + '|' + o.item; peta.has(k) ? peta.get(k).akun.unshift(o) : peta.set(k, { ...o, kunci: k, akun: [o] }); });
+  grup = [...peta.values()];
+  tampil();
+}
+
+function isiPesan(g) {
+  const alamat = new URL('../', location.href.split(/[?#]/)[0]).href;
+  return `Halo ${g.nama || 'Ayah Bunda'}, terima kasih sudah membeli paket ${g.kelas}.\n\nAlamat: ${alamat}\n`
+    + g.akun.map((a, i) => `${g.akun.length > 1 ? `\nAkun ${i + 1}\n` : ''}Username: ${a.username}\nPassword: ${a.sandi}\n`).join('')
+    + (Number(g.hari) ? `\nAkun aktif ${Number(g.hari)} hari sejak pertama masuk.` : '')
+    + `\n\nSelamat berlatih!`;
+}
+
+function tautanEmail(g) {
+  const ke = encodeURIComponent(g.email), judul = encodeURIComponent('Akun ' + g.kelas + ' Anda sudah siap'), isi = encodeURIComponent(isiPesan(g).replace(/\n/g, '\r\n'));
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? `mailto:${ke}?subject=${judul}&body=${isi}`
+    : `https://mail.google.com/mail/?view=cm&fs=1&to=${ke}&su=${judul}&body=${isi}`;
+}
+
+function tampil() {
+  const q = $('cari').value.trim().toLowerCase(), angka = q.replace(/\D/g, '').replace(/^0/, '62');
+  const cocok = grup.filter(g => !q || [g.nama, g.ref, g.email, g.telepon, ...g.akun.map(a => a.username)].join(' ').toLowerCase().includes(q)
+    || (angka.length > 4 && g.telepon.includes(angka)));
+  $('daftar').innerHTML = cocok.slice(0, 50).map(g => `
+    <article class="kartu ${g.kunci === baru ? 'baru' : ''}">
+      <div class="atas"><b>${aman(g.nama || 'Tanpa nama')}</b><span class="tanda ${g.dikirim || g.diambil ? 'baik' : ''}">${g.diambil ? 'Sudah diambil' : g.dikirim ? 'Sudah dikirim' : 'Belum dikirim'}</span></div>
+      <small>${aman([g.kelas, new Date(g.dibuat).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), 'No. ' + g.ref].join(' · '))}<br>${aman([g.telepon, g.email].filter(Boolean).join(' · '))}</small>
+      <div class="akun">${g.akun.map(a => `<div><span>Username: <b>${aman(a.username)}</b></span><span>Password: <b>${aman(a.sandi)}</b></span></div>`).join('')}</div>
+      <div class="aksi">
+        ${g.telepon ? `<a class="tombol wa" data-kirim="${g.id}" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(g.telepon)}?text=${encodeURIComponent(isiPesan(g))}">Kirim WhatsApp</a>` : ''}
+        ${g.email ? `<a class="tombol" data-kirim="${g.id}" target="_blank" rel="noopener" href="${aman(tautanEmail(g))}">Kirim email</a>` : ''}
+        <button type="button" class="garis" data-salin="${g.id}">Salin pesan</button>
+      </div>
+    </article>`).join('') || `<p><small>${q ? 'Tidak ada yang cocok.' : 'Belum ada akun. Isi formulir untuk membuat yang pertama.'}</small></p>`;
+}
+
+$('formMasuk').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.submitter || e.target.querySelector('button'); b.disabled = true; pesan('pesanMasuk');
+  const h = await api('kasirLogin', { username: $('username').value.trim(), password: $('password').value });
+  if (h.success) { token = h.token; localStorage.setItem(SESI, token); e.target.reset(); await muat(); }
+  else pesan('pesanMasuk', h.message);
+  b.disabled = false;
+});
+
+$('formPesan').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), kode = document.querySelector('[name=produk]:checked').value;
+  if (!v('telepon') && !v('email')) { pesan('pesanForm', 'Isi nomor WhatsApp atau email pembeli.'); $('telepon').focus(); return; }
+  const acak = [...crypto.getRandomValues(new Uint8Array(6))].map(x => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[x % 31]).join('');
+  const pesanan = v('pesanan') || 'KSR-' + new Date().toLocaleDateString('sv').replace(/-/g, '') + '-' + acak;
+  const b = e.submitter || e.target.querySelector('.lebar'); b.disabled = true; pesan('pesanForm');
+  const h = await api('kasirTambah', { pesanan, nama: v('pembeli'), telepon: v('telepon'), email: v('email'), kode, jumlah: v('jumlah') });
+  if (h.success) {
+    e.target.reset(); $('cari').value = '';
+    await muat();
+    const g = grup.find(x => x.ref === pesanan && x.kode === kode);
+    if (g) { baru = g.kunci; tampil(); document.querySelector('.baru')?.scrollIntoView({ block: 'center' }); }
+    pesan('pesanForm', 'Akun sudah dibuat. Sekarang kirim akunnya kepada pembeli.', true);
+  } else if (!h.keluar) pesan('pesanForm', h.message);
+  b.disabled = false;
+});
+
+$('daftar').addEventListener('click', async e => {
+  const el = e.target.closest('[data-kirim],[data-salin]');
+  if (!el) return;
+  const g = grup.find(x => x.id === Number(el.dataset.kirim || el.dataset.salin));
+  if (el.dataset.salin) {
+    try { await navigator.clipboard.writeText(isiPesan(g)); el.textContent = 'Tersalin'; } catch { el.textContent = 'Tidak bisa menyalin'; }
+    setTimeout(() => { el.textContent = 'Salin pesan'; }, 1800);
+    return;
+  }
+  const h = await api('kasirTerkirim', { id: g.id });
+  if (h.success) { g.dikirim = new Date().toISOString(); tampil(); }
+});
+$('cari').addEventListener('input', tampil);
+$('keluar').addEventListener('click', async () => { await api('kasirKeluar'); tutup(); });
+token ? muat() : tutup();
+</script>
+</body>
+</html>
