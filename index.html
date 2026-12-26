@@ -744,7 +744,6 @@
       border-top-width: 12px;
       overflow: hidden;
     }
-    .exam-watermark { position: absolute; right: -30px; top: 10px; width: 300px; max-height: 340px; object-fit: contain; opacity: 0.05; filter: grayscale(1); pointer-events: none; }
     .exam-split { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); }
     .exam-col { min-width: 0; min-height: 0; overflow-y: auto; padding: 20px 24px; }
     .exam-split:not(.two-col) #runnerStimulusBox { display: none; }
@@ -856,7 +855,6 @@
       .exam-zoom-controls span { display: none; }
       #runnerExamTitle { display: none; }
       .exam-frame { margin: 0; border: none; overflow: visible; }
-      .exam-watermark { display: none; }
       .exam-split, .exam-split.two-col { height: auto; grid-template-columns: minmax(0, 1fr); }
       .exam-col { overflow: visible; padding: 14px; }
       .exam-split.two-col .exam-question-content { border-left: none; border-top: 5px dotted var(--border); }
@@ -1270,7 +1268,7 @@
         </div>
         <div id="loginBuyBox" class="login-buy hidden">
           <p>Belum punya akun latihan?</p>
-          <a id="loginBuyLink" class="anbk-pill green" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Beli akun lewat WhatsApp</a>
+          <a id="loginBuyLink" class="anbk-pill green" target="_blank" rel="noopener"><i class="fa-solid fa-cart-shopping"></i> Beli akun</a>
         </div>
         <button type="button" class="login-forgot" onclick="openForgotAdminPasswordModal()">Lupa password admin</button>
       </div>
@@ -1461,7 +1459,7 @@
                 <div class="form-grid">
                   <div class="form-group"><label>Nama Organisasi *</label><input type="text" id="setSchoolName" class="form-control" required></div>
                   <div class="form-group"><label>Kalimat Utama di Halaman Login</label><input type="text" id="setOrgTagline" class="form-control" maxlength="80" placeholder="Latihan ujian dari rumah, kapan saja."></div>
-                  <div class="form-group"><label>WhatsApp Penjualan Akun</label><input type="tel" id="setOrgWhatsApp" class="form-control" placeholder="081234567890"><small style="color:var(--text-muted);">Jika diisi, tombol beli akun muncul di halaman login.</small></div>
+                  <div class="form-group"><label>Link Pembelian Akun (Lynk.id)</label><input type="text" inputmode="url" id="setOrgBuyLink" class="form-control" placeholder="https://lynk.id/nama-toko-anda"><small style="color:var(--text-muted);">Jika diisi, tombol beli akun muncul di halaman login, demo, dan akun yang hampir habis.</small></div>
                   <div class="form-group"><label>Tahun Pelajaran *</label><input type="text" id="setAcademicYear" class="form-control" placeholder="2026/2027" required></div>
                   <div class="form-group"><label>Semester *</label><select id="setSemester" class="form-control"><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div>
                   <div class="form-group"><label>Zona Waktu *</label><select id="setTimezone" class="form-control"><option value="WIB">WIB (Asia/Jakarta - UTC+7)</option><option value="WITA">WITA (Asia/Makassar - UTC+8)</option><option value="WIT">WIT (Asia/Jayapura - UTC+9)</option></select></div>
@@ -1487,8 +1485,8 @@
                 <div class="settings-group-title"><i class="fa-solid fa-right-to-bracket"></i> 3. Halaman Login &amp; Keamanan Admin</div>
                 <div class="form-grid">
                   <div class="form-group">
-                    <label>Kode Pemulihan Lupa Password Admin *</label>
-                    <input type="text" id="setAdminRecoveryCode" class="form-control" placeholder="Minimal 12 karakter, jangan mudah ditebak" required>
+                    <label>Kode Pemulihan Lupa Password Admin</label>
+                    <input type="text" id="setAdminRecoveryCode" class="form-control" placeholder="Kosongkan jika tidak diubah. Kode baru minimal 12 karakter">
                     <small style="color:var(--text-muted);">Wajib diisi sebagai kode keamanan untuk reset password Admin jika lupa.</small>
                   </div>
                   <div class="form-group"><label>Gambar Sisi Kiri Halaman Login (URL / Kosongkan = Default)</label><input type="text" id="setLoginBannerUrl" class="form-control" placeholder="Kosongkan untuk ilustrasi ujian bawaan"></div>
@@ -2617,7 +2615,6 @@
         </div>
 
         <div class="exam-frame">
-          <img id="runnerWatermark" class="exam-watermark" alt="">
           <!-- Kiri: bacaan/stimulus (hanya bila ada). Kanan: soal dan jawaban. -->
           <div class="exam-split" id="runnerSplit">
             <div class="exam-col" id="runnerStimulusBox" dir="auto"></div>
@@ -3228,10 +3225,19 @@
       } catch (e) {}
     });
 
-    // 0812-3456-7890 atau +62812... menjadi 62812...; kosong bila tidak masuk akal
-    function normalizeWhatsAppNumber(raw) {
-      const d = String(raw || '').replace(/\D/g, '').replace(/^0/, '62');
-      return /^\d{9,15}$/.test(d) ? d : '';
+    // Hanya menerima alamat web biasa; lynk.id harus lengkap dengan nama toko. Kosong bila tidak valid
+    function normalizeBuyLink(raw) {
+      const t = String(raw || '').trim();
+      if (!t || /\s/.test(t)) return '';
+      try {
+        const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : 'https://' + t);
+        if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || u.username) return '';
+        if (/^(www\.)?lynk\.id$/i.test(u.hostname) && u.pathname === '/') return '';
+        u.protocol = 'https:';
+        return u.href;
+      } catch (e) {
+        return '';
+      }
     }
 
     function answerLoginSample(btn, isCorrect) {
@@ -3255,10 +3261,10 @@
       document.getElementById('loginSchoolName').textContent = name;
       document.title = name;
       document.getElementById('loginHeadline').textContent = org.tag || 'Latihan ujian dari rumah, kapan saja.';
-      const wa = normalizeWhatsAppNumber(org.wa);
+      const buyLink = normalizeBuyLink(org.link);
       document.getElementById('loginDemoBox').classList.toggle('hidden', !s.DEMO_AKTIF);
-      document.getElementById('loginBuyBox').classList.toggle('hidden', !wa);
-      if (wa) document.getElementById('loginBuyLink').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Halo ' + name + ', saya ingin membeli akun latihan.');
+      document.getElementById('loginBuyBox').classList.toggle('hidden', !buyLink);
+      if (buyLink) document.getElementById('loginBuyLink').href = buyLink;
 
       document.getElementById('sidebarLogo').src = logo;
       document.getElementById('sidebarSchoolName').textContent = name;
@@ -3268,13 +3274,12 @@
       document.getElementById('studentTopLogo').src = logo;
       document.getElementById('studentTopSchool').textContent = name;
       document.getElementById('runnerTopLogo').src = logo;
-      document.getElementById('runnerWatermark').src = logo;
       document.getElementById('runnerTopSchool').textContent = name;
 
       // Isi form pengaturan sekolah
       document.getElementById('setSchoolName').value = s.SCHOOL_NAME || '';
       document.getElementById('setOrgTagline').value = org.tag || '';
-      document.getElementById('setOrgWhatsApp').value = org.wa || '';
+      document.getElementById('setOrgBuyLink').value = org.link || '';
       document.getElementById('setAcademicYear').value = s.ACADEMIC_YEAR || '';
       document.getElementById('setSemester').value = s.SEMESTER || 'Ganjil';
       document.getElementById('setPrincipalName').value = s.PRINCIPAL_NAME || '';
@@ -3532,13 +3537,14 @@
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
     async function handleSaveSchoolSettings(e) {
       e.preventDefault();
-      const waRaw = document.getElementById('setOrgWhatsApp').value.trim();
-      if (waRaw && !normalizeWhatsAppNumber(waRaw)) {
-        showToast('Nomor WhatsApp tidak valid. Contoh: 081234567890', 'warning');
+      const linkRaw = document.getElementById('setOrgBuyLink').value.trim();
+      const buyLink = normalizeBuyLink(linkRaw);
+      if (linkRaw && !buyLink) {
+        showToast('Link pembelian belum lengkap. Contoh: https://lynk.id/nama-toko-anda', 'warning');
         return;
       }
       const v51 = parseV51Config();
-      v51.org = { tag: document.getElementById('setOrgTagline').value.trim(), wa: waRaw };
+      v51.org = { tag: document.getElementById('setOrgTagline').value.trim(), link: buyLink };
       const payload = {
         SCHOOL_NAME: document.getElementById('setSchoolName').value.trim(),
         ACADEMIC_YEAR: document.getElementById('setAcademicYear').value.trim(),
@@ -6594,28 +6600,27 @@
       }
     }
 
-    // Info masa aktif di beranda siswa; tombol WhatsApp muncul bila tinggal 7 hari atau sudah berakhir
+    // Info masa aktif di beranda siswa; tombol pembelian muncul bila tinggal 7 hari atau sudah berakhir
     function renderStudentAccessNotice(access, student) {
       const box = document.getElementById('studentAccessNotice');
       if (String(student && student.StudentID || '').startsWith('DEMO-')) {
-        const demoWa = normalizeWhatsAppNumber((parseV51Config().org || {}).wa);
+        const demoLink = normalizeBuyLink((parseV51Config().org || {}).link);
         box.classList.remove('hidden');
         box.dataset.state = 'SOON';
         box.innerHTML = `<div><strong>Ini latihan demo.</strong><br>Hasilmu dihapus setelah 24 jam dan tidak bisa dibuka lagi setelah keluar.</div>
-          ${demoWa ? `<a class="anbk-pill green" target="_blank" rel="noopener" href="https://wa.me/${demoWa}?text=${encodeURIComponent('Halo, saya sudah mencoba latihan demo dan ingin membeli akun.')}"><i class="fa-brands fa-whatsapp"></i> Beli akun</a>` : ''}`;
+          ${demoLink ? `<a class="anbk-pill green" target="_blank" rel="noopener" href="${escapeHtml(demoLink)}"><i class="fa-solid fa-cart-shopping"></i> Beli akun</a>` : ''}`;
         return;
       }
       box.classList.toggle('hidden', !(access && access.expiresAt));
       if (!access || !access.expiresAt) return;
       const code = access.active ? getAccessInfo({ ExpiresAt: access.expiresAt }).code : 'EXPIRED';
       const date = new Date(access.expiresAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      const wa = normalizeWhatsAppNumber((parseV51Config().org || {}).wa);
-      const msg = `Halo, saya ingin memperpanjang akun latihan atas nama ${student.FullName} (${student.NIS}).`;
+      const buyLink = normalizeBuyLink((parseV51Config().org || {}).link);
       box.dataset.state = code;
       box.innerHTML = `<div>${code === 'EXPIRED'
         ? `<strong>Masa aktif akun berakhir pada ${date}.</strong><br>Hasil latihanmu tetap tersimpan. Perpanjang akun untuk mulai latihan lagi.`
         : `Akun aktif sampai <strong>${date}</strong>.`}</div>
-        ${wa && code !== 'ACTIVE' ? `<a class="anbk-pill green" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}"><i class="fa-brands fa-whatsapp"></i> Perpanjang akun</a>` : ''}`;
+        ${buyLink && code !== 'ACTIVE' ? `<a class="anbk-pill green" target="_blank" rel="noopener" href="${escapeHtml(buyLink)}"><i class="fa-solid fa-cart-shopping"></i> Perpanjang akun</a>` : ''}`;
     }
 
     // Layar siswa: 'home' (pilih ujian), 'confirm' (Konfirmasi Tes), 'review' (reviu hasil)
