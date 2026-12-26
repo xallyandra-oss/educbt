@@ -1264,6 +1264,10 @@
           <button type="submit" class="anbk-pill" style="margin-top:6px;">Masuk</button>
           <button type="button" class="anbk-pill ghost" style="margin-top:10px;" onclick="openQrLoginModal()"><i class="fa-solid fa-qrcode"></i> Masuk dengan kartu QR</button>
         </form>
+        <div id="loginDemoBox" class="login-buy hidden">
+          <p>Ingin melihat dulu? Tidak perlu akun.</p>
+          <button type="button" class="anbk-pill ghost" onclick="loginAsDemo()">Coba latihan gratis</button>
+        </div>
         <div id="loginBuyBox" class="login-buy hidden">
           <p>Belum punya akun latihan?</p>
           <a id="loginBuyLink" class="anbk-pill green" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Beli akun lewat WhatsApp</a>
@@ -3252,6 +3256,7 @@
       document.title = name;
       document.getElementById('loginHeadline').textContent = org.tag || 'Latihan ujian dari rumah, kapan saja.';
       const wa = normalizeWhatsAppNumber(org.wa);
+      document.getElementById('loginDemoBox').classList.toggle('hidden', !s.DEMO_AKTIF);
       document.getElementById('loginBuyBox').classList.toggle('hidden', !wa);
       if (wa) document.getElementById('loginBuyLink').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Halo ' + name + ', saya ingin membeli akun latihan.');
 
@@ -3296,9 +3301,16 @@
     /* ================= LOGIN & LOGOUT ================= */
     async function handleLoginSubmit(e) {
       e.preventDefault();
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value.trim();
-      const res = await callBackend('loginUser', [{ username, password }], 'Memverifikasi akun...');
+      await loginWith(document.getElementById('loginUsername').value.trim(), document.getElementById('loginPassword').value.trim(), 'Memverifikasi akun...');
+    }
+
+    // Setiap pengunjung demo mendapat tamu sendiri dari server, jadi akun demo tidak pernah terkunci
+    function loginAsDemo() {
+      return loginWith('demo', 'demo', 'Menyiapkan latihan gratis...');
+    }
+
+    async function loginWith(username, password, loadingText) {
+      const res = await callBackend('loginUser', [{ username, password }], loadingText);
       if (!res.success) {
         showToast(res.message, 'error');
         return;
@@ -6585,6 +6597,14 @@
     // Info masa aktif di beranda siswa; tombol WhatsApp muncul bila tinggal 7 hari atau sudah berakhir
     function renderStudentAccessNotice(access, student) {
       const box = document.getElementById('studentAccessNotice');
+      if (String(student && student.StudentID || '').startsWith('DEMO-')) {
+        const demoWa = normalizeWhatsAppNumber((parseV51Config().org || {}).wa);
+        box.classList.remove('hidden');
+        box.dataset.state = 'SOON';
+        box.innerHTML = `<div><strong>Ini latihan demo.</strong><br>Hasilmu dihapus setelah 24 jam dan tidak bisa dibuka lagi setelah keluar.</div>
+          ${demoWa ? `<a class="anbk-pill green" target="_blank" rel="noopener" href="https://wa.me/${demoWa}?text=${encodeURIComponent('Halo, saya sudah mencoba latihan demo dan ingin membeli akun.')}"><i class="fa-brands fa-whatsapp"></i> Beli akun</a>` : ''}`;
+        return;
+      }
       box.classList.toggle('hidden', !(access && access.expiresAt));
       if (!access || !access.expiresAt) return;
       const code = access.active ? getAccessInfo({ ExpiresAt: access.expiresAt }).code : 'EXPIRED';
