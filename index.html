@@ -166,6 +166,12 @@
     .login-buy { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--border); text-align: center; font-size: 15px; }
     .login-buy p { margin-bottom: 10px; }
     .login-buy a { text-decoration: none; }
+    .claim-hint { display: block; margin-top: 6px; color: var(--text-muted); font-size: 13px; }
+    .claim-card { margin-top: 18px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; }
+    .claim-card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 10px 0 16px; }
+    .claim-card dt { color: var(--text-muted); }
+    .claim-card dd { margin: 0; font-weight: 700; user-select: all; overflow-wrap: anywhere; }
+    .claim-note { margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: var(--bg-body); font-size: 14px; }
     .login-forgot { display: block; margin: 24px auto 0; border: none; background: none; color: var(--text-muted); font-size: 13px; text-decoration: underline; cursor: pointer; }
     #loginView:not(.hidden) ~ .v60-theme-bar { display: none; }
     @media (max-width: 900px) {
@@ -1244,6 +1250,25 @@
           <img id="loginSchoolLogo" src="icon-192.png" alt="">
           <strong id="loginSchoolName">Latihan Ujian Online</strong>
         </div>
+        <div id="claimBox" class="hidden">
+          <h2>Ambil akun latihan</h2>
+          <form id="claimForm" onsubmit="submitClaim(event)">
+            <div class="form-group">
+              <label for="claimOrder">Nomor pesanan</label>
+              <input type="text" id="claimOrder" class="form-control" required autocomplete="off" autocapitalize="none" spellcheck="false">
+              <small class="claim-hint">Salin dari bukti pembayaran Lynk.id di email Anda.</small>
+            </div>
+            <div class="form-group">
+              <label for="claimContact">Email atau nomor WhatsApp</label>
+              <input type="text" id="claimContact" class="form-control" required autocomplete="email" autocapitalize="none">
+              <small class="claim-hint">Yang dipakai saat membeli.</small>
+            </div>
+            <button type="submit" class="anbk-pill green" style="margin-top:6px;">Tampilkan akun</button>
+          </form>
+          <div id="claimResult" aria-live="polite"></div>
+          <button type="button" class="login-forgot" onclick="toggleClaim(false)">Kembali ke halaman masuk</button>
+        </div>
+        <div id="loginMain">
         <h2>Masuk ke akunmu</h2>
         <form id="loginForm" onsubmit="handleLoginSubmit(event)">
           <div class="form-group">
@@ -1266,11 +1291,16 @@
           <p>Ingin melihat dulu? Tidak perlu akun.</p>
           <button type="button" class="anbk-pill ghost" onclick="loginAsDemo()">Coba latihan gratis</button>
         </div>
+        <div id="loginClaimBox" class="login-buy hidden">
+          <p>Sudah membeli?</p>
+          <button type="button" class="anbk-pill ghost" onclick="toggleClaim(true)">Ambil akun latihan</button>
+        </div>
         <div id="loginBuyBox" class="login-buy hidden">
           <p>Belum punya akun latihan?</p>
           <a id="loginBuyLink" class="anbk-pill green" target="_blank" rel="noopener"><i class="fa-solid fa-cart-shopping"></i> Beli akun</a>
         </div>
         <button type="button" class="login-forgot" onclick="openForgotAdminPasswordModal()">Lupa password admin</button>
+        </div>
       </div>
     </section>
   </div>
@@ -1310,6 +1340,9 @@
         </button>
         <button class="nav-btn" data-tab="tabStudents" onclick="switchTeacherTab('tabStudents')">
           <i class="fa-solid fa-user-graduate"></i> Data Siswa
+        </button>
+        <button class="nav-btn" data-tab="tabOrders" onclick="switchTeacherTab('tabOrders')">
+          <i class="fa-solid fa-cart-shopping"></i> Pembelian
         </button>
         <button class="nav-btn" data-tab="tabRooms" onclick="switchTeacherTab('tabRooms')">
           <i class="fa-solid fa-building-user"></i> Ruang & Pengawas
@@ -1621,6 +1654,20 @@
         </section>
 
         <!-- ==================== TAB 6: DATA SISWA & IMPOR EXCEL ==================== -->
+        <section id="tabOrders" class="teacher-tab hidden">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Pembelian</h1>
+              <p>Akun untuk pembeli di Lynk.id. Pembeli mengambil akunnya sendiri di halaman login.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-outline" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
+              <button class="btn btn-primary" onclick="openAddOrderModal()"><i class="fa-solid fa-plus"></i> Tambah pesanan</button>
+            </div>
+          </div>
+          <div id="ordersContent"></div>
+        </section>
+
         <section id="tabStudents" class="teacher-tab hidden">
           <div class="page-header">
             <div class="page-title">
@@ -3264,6 +3311,11 @@
       const buyLink = normalizeBuyLink(org.link);
       document.getElementById('loginDemoBox').classList.toggle('hidden', !s.DEMO_AKTIF);
       document.getElementById('loginBuyBox').classList.toggle('hidden', !buyLink);
+      document.getElementById('loginClaimBox').classList.toggle('hidden', !s.AMBIL_AKUN);
+      if (s.AMBIL_AKUN && new URLSearchParams(location.search).has('ambil')) {
+        history.replaceState(null, '', location.pathname);
+        toggleClaim(true);
+      }
       if (buyLink) document.getElementById('loginBuyLink').href = buyLink;
 
       document.getElementById('sidebarLogo').src = logo;
@@ -3314,6 +3366,47 @@
       return loginWith('demo', 'demo', 'Menyiapkan latihan gratis...');
     }
 
+    /* ---------- Ambil akun setelah membeli di Lynk.id ---------- */
+    function toggleClaim(show) {
+      document.getElementById('claimBox').classList.toggle('hidden', !show);
+      document.getElementById('loginMain').classList.toggle('hidden', show);
+    }
+
+    async function submitClaim(e, reset = false) {
+      if (e) e.preventDefault();
+      const args = { pesanan: document.getElementById('claimOrder').value.trim(), kontak: document.getElementById('claimContact').value.trim(), reset };
+      const res = await callBackend('ambilAkun', [args], reset ? 'Mengeluarkan akun dari perangkat lain...' : 'Mencari pesanan...');
+      const out = document.getElementById('claimResult');
+      if (!res || !res.success) {
+        out.innerHTML = `<p class="claim-note">${escapeHtml((res && res.message) || 'Belum bisa terhubung. Silakan coba lagi.')}</p>`;
+        return;
+      }
+      window._claimAccounts = res.akun;
+      out.innerHTML = res.akun.map((a, i) => {
+        const until = a.sampai ? 'sampai ' + new Date(a.sampai).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+          : (a.hari ? a.hari + ' hari sejak pertama masuk' : 'tanpa batas');
+        return `
+          <div class="claim-card">
+            <b>${escapeHtml(a.paket || 'Akun latihan')}${res.akun.length > 1 ? ' (' + (i + 1) + ')' : ''}</b>
+            <dl><dt>Username</dt><dd>${escapeHtml(a.username)}</dd><dt>Password</dt><dd>${escapeHtml(a.password)}</dd><dt>Masa aktif</dt><dd>${escapeHtml(until)}</dd></dl>
+            <button type="button" class="anbk-pill" onclick="loginClaimed(${i})">Masuk sekarang</button>
+          </div>`;
+      }).join('')
+        + (res.menunggu ? '<p class="claim-note">Pembayaran sudah diterima, tetapi ada akun yang masih disiapkan admin. Silakan cek lagi nanti.</p>' : '')
+        + (res.akun.length ? `<p class="claim-note">${reset ? 'Akun sudah dikeluarkan dari perangkat lain. Silakan masuk.' : 'Simpan username dan password ini, misalnya dengan tangkapan layar.'}</p>
+          <button type="button" class="login-forgot" onclick="submitClaim(null, true)">Akun terkunci di perangkat lain? Keluarkan</button>` : '');
+      out.scrollIntoView({ block: 'nearest' });
+    }
+
+    async function loginClaimed(i) {
+      const a = window._claimAccounts[i];
+      await loginWith(a.username, a.password, 'Memverifikasi akun...');
+      if (!STATE.token) return;
+      document.getElementById('claimResult').innerHTML = '';
+      document.getElementById('claimForm').reset();
+      toggleClaim(false);
+    }
+
     async function loginWith(username, password, loadingText) {
       const res = await callBackend('loginUser', [{ username, password }], loadingText);
       if (!res.success) {
@@ -3359,7 +3452,7 @@
         const isAdmin = !isProctor && (STATE.session.IsAdmin !== false);
         const roleLabel = isProctor ? ('Pengawas Ruang' + (proctorInfo.RoomName ? ' - ' + proctorInfo.RoomName : '')) : (isAdmin ? 'Administrator' : 'Guru Mapel');
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${escapeHtml(roleLabel)})`;
-        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabRooms', 'tabPrintAdmin'];
+        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabOrders', 'tabRooms', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
           const t = btn.getAttribute('data-tab');
           if (isProctor) {
@@ -3406,6 +3499,127 @@
       if (tabId === 'tabMonitoring') {
         loadMonitoringData();
       }
+      if (tabId === 'tabOrders') loadOrders();
+    }
+
+    /* ================= PEMBELIAN LYNK.ID ================= */
+    async function loadOrders() {
+      const box = document.getElementById('ordersContent');
+      if (!(STATE.settings || {}).AMBIL_AKUN) {
+        box.innerHTML = '<div class="card">Fitur ini belum terpasang. Jalankan <b>007-akun-otomatis-lynk.sql</b> di Supabase, lalu muat ulang halaman.</div>';
+        return;
+      }
+      const res = await callBackend('getPembelian', [STATE.token, {}], 'Memuat pembelian...');
+      if (!res || !res.success) { showToast((res && res.message) || 'Pembelian gagal dimuat.', 'error'); return; }
+      STATE.orders = res;
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const { status, produk, pembelian } = STATE.orders;
+      const time = v => new Date(v).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const last = Object.entries(status).sort((a, b) => new Date(b[1]) - new Date(a[1]))[0];
+      const info = !last ? ['badge-blue', 'Manual', 'Setiap ada pembelian di Lynk.id, tekan Tambah pesanan. Akun langsung dibuat dan bisa diambil pembeli.']
+        : last[0] === 'PEMBAYARAN' ? ['badge-green', 'Berjalan', 'Pembayaran terakhir diterima ' + time(last[1]) + '.']
+        : last[0] === 'TES' ? ['badge-blue', 'Terhubung', 'Tes dari Lynk.id diterima ' + time(last[1]) + '. Lakukan satu pembelian percobaan.']
+        : ['badge-red', 'Bermasalah', (last[0] === 'TANPA_KUNCI' ? 'LYNK_MERCHANT_KEY belum diisi di Supabase' : 'Merchant Key di Supabase tidak cocok dengan Lynk.id') + ' (' + time(last[1]) + '). Ada pembayaran yang ditolak.'];
+      const products = produk.map(p => `
+        <tr>
+          <td><b>${escapeHtml(p.kelas || 'Kelas sudah dihapus')}</b></td>
+          <td>${escapeHtml(p.kata_kunci)}</td>
+          <td>${p.hari} hari</td>
+          <td>${p.ujian ? p.ujian + ' ujian aktif' : '<span class="badge badge-red">Belum ada ujian aktif</span>'}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openOrderProductModal('${escapeHtml(p.kode)}')"><i class="fa-solid fa-pen"></i> Ubah</button></td>
+        </tr>`).join('');
+      const rows = pembelian.map(o => `
+        <tr>
+          <td>${escapeHtml(time(o.dibuat))}</td>
+          <td><b>${escapeHtml(o.nama || '-')}</b><br><small>${escapeHtml([o.email, o.telepon].filter(Boolean).join(' · '))}</small></td>
+          <td>${escapeHtml(o.judul)}<br><small>No. ${escapeHtml(o.ref)}</small></td>
+          <td>${o.username ? `${escapeHtml(o.username)}<br><small>${escapeHtml(o.sandi)}</small>` : (o.StudentID ? 'Akun sudah dihapus' : '-')}</td>
+          <td>${o.status !== 'SELESAI' ? `<span class="badge badge-red">Perlu dicek</span><br><small>${escapeHtml(o.catatan)}</small>`
+            : (o.diambil ? '<span class="badge badge-green">Sudah diambil</span>' : '<span class="badge badge-gray">Belum diambil</span>')}</td>
+          <td style="white-space:nowrap;">${o.status !== 'SELESAI'
+            ? produk.map(p => `<button class="btn btn-primary btn-sm" onclick="processOrder(${Number(o.id)}, '${escapeHtml(p.kode)}')">Buat akun ${escapeHtml(p.kode)}</button>`).join(' ')
+            : (o.username ? `<button class="btn btn-outline btn-sm" onclick="copyOrderMessage(${Number(o.id)})"><i class="fa-solid fa-copy"></i> Salin</button>
+              ${o.telepon ? `<a class="btn btn-success btn-sm" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(o.telepon)}?text=${encodeURIComponent(orderMessage(o))}"><i class="fa-brands fa-whatsapp"></i> Kirim</a>` : ''}` : '')}</td>
+        </tr>`).join('');
+      document.getElementById('ordersContent').innerHTML = `
+        <div class="card" style="margin-bottom:18px;"><span class="badge ${info[0]}">${info[1]}</span> <span style="margin-left:8px;">${escapeHtml(info[2])}</span></div>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title" style="margin-bottom:12px;">Produk</div>
+          <div class="table-responsive"><table class="data-table"><thead><tr><th>Kelas untuk pembeli</th><th>Kata di judul produk Lynk.id</th><th>Masa aktif</th><th>Paket soal</th><th>Aksi</th></tr></thead><tbody>${products}</tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Riwayat pembelian</div>
+          <div class="table-responsive"><table class="data-table"><thead><tr><th>Waktu</th><th>Pembeli</th><th>Produk</th><th>Akun</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="6" style="text-align:center;">Belum ada pembelian.</td></tr>'}</tbody></table></div>
+        </div>`;
+    }
+
+    function orderMessage(o) {
+      return `Halo ${o.nama || ''}, terima kasih sudah membeli akun latihan.\n\nAlamat: ${location.origin}${location.pathname}\nUsername: ${o.username}\nPassword: ${o.sandi}\n\nSelamat berlatih!`;
+    }
+
+    async function copyOrderMessage(id) {
+      try {
+        await navigator.clipboard.writeText(orderMessage(STATE.orders.pembelian.find(o => o.id === id)));
+        showToast('Pesan untuk pembeli sudah disalin.', 'success');
+      } catch (e) {
+        showToast('Pesan tidak bisa disalin di browser ini.', 'error');
+      }
+    }
+
+    function openAddOrderModal() {
+      if (!STATE.orders) { loadOrders(); return; }
+      openUniversalModal('Tambah Pesanan', `
+        <form id="addOrderForm" onsubmit="submitAddOrder(event)">
+          <div class="form-group"><label for="mdlOrdRef">Nomor pesanan Lynk.id *</label><input type="text" id="mdlOrdRef" class="form-control" required maxlength="100" autocomplete="off" spellcheck="false">
+            <small style="color:var(--text-muted);">Harus sama dengan nomor di bukti pembayaran pembeli.</small></div>
+          <div class="form-group"><label for="mdlOrdName">Nama pembeli</label><input type="text" id="mdlOrdName" class="form-control" maxlength="120" autocomplete="off"></div>
+          <div class="form-grid">
+            <div class="form-group"><label for="mdlOrdEmail">Email pembeli</label><input type="email" id="mdlOrdEmail" class="form-control" maxlength="200" autocomplete="off"></div>
+            <div class="form-group"><label for="mdlOrdPhone">WhatsApp pembeli</label><input type="tel" id="mdlOrdPhone" class="form-control" maxlength="25" autocomplete="off"></div>
+          </div>
+          <small style="display:block; margin:-6px 0 14px; color:var(--text-muted);">Isi salah satu atau keduanya. Pembeli memakainya untuk mengambil akun.</small>
+          <div class="form-grid">
+            <div class="form-group"><label for="mdlOrdProduct">Produk *</label><select id="mdlOrdProduct" class="form-control" required><option value="">Pilih produk</option>${STATE.orders.produk.map(p => `<option value="${escapeHtml(p.kode)}">${escapeHtml(p.kelas || p.kode)} (${p.hari} hari)</option>`).join('')}</select></div>
+            <div class="form-group"><label for="mdlOrdQty">Jumlah akun</label><input type="number" id="mdlOrdQty" class="form-control" min="1" max="20" value="1" required></div>
+          </div>
+        </form>`,
+        `<button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button><button class="btn btn-primary" type="submit" form="addOrderForm"><i class="fa-solid fa-check"></i> Buat akun</button>`);
+      document.getElementById('mdlOrdRef').focus();
+    }
+
+    async function submitAddOrder(e) {
+      e.preventDefault();
+      const v = id => document.getElementById(id).value.trim();
+      const res = await callBackend('prosesPembelian', [STATE.token, { pesanan: v('mdlOrdRef'), nama: v('mdlOrdName'), email: v('mdlOrdEmail'), telepon: v('mdlOrdPhone'), kode: v('mdlOrdProduct'), jumlah: v('mdlOrdQty') }], 'Membuat akun...');
+      if (!res) return;
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeUniversalModal(); await refreshTeacherData(); loadOrders(); }
+    }
+
+    async function processOrder(id, kode) {
+      const res = await callBackend('prosesPembelian', [STATE.token, { id, kode }], 'Membuat akun...');
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { await refreshTeacherData(); loadOrders(); }
+    }
+
+    function openOrderProductModal(kode) {
+      const p = STATE.orders.produk.find(x => x.kode === kode);
+      openUniversalModal('Ubah Produk ' + escapeHtml(kode), `
+        <div class="form-group"><label>Kata di judul produk Lynk.id</label><input type="text" id="mdlOrderKeyword" class="form-control" maxlength="60" value="${escapeHtml(p.kata_kunci)}">
+          <small style="color:var(--text-muted);">Judul produk di Lynk.id harus memuat kata ini secara utuh.</small></div>
+        <div class="form-group"><label>Masa aktif (hari)</label><input type="number" id="mdlOrderDays" class="form-control" min="1" max="3650" value="${p.hari}">
+          <small style="color:var(--text-muted);">Berlaku untuk pembelian berikutnya, dihitung sejak pertama masuk.</small></div>`,
+        `<button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button><button class="btn btn-primary" onclick="saveOrderProduct('${escapeHtml(kode)}')"><i class="fa-solid fa-check"></i> Simpan</button>`);
+    }
+
+    async function saveOrderProduct(kode) {
+      const res = await callBackend('saveProdukLynk', [STATE.token, { kode, kata_kunci: document.getElementById('mdlOrderKeyword').value, hari: document.getElementById('mdlOrderDays').value.trim() }], 'Menyimpan produk...');
+      showToast(res.message, res.success ? 'success' : 'error');
+      if (res.success) { closeUniversalModal(); loadOrders(); }
     }
 
     function toggleMobileSidebar() {
