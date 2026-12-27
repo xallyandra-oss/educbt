@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Masuk pengelola</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root { --latar: #173a5e; --bidang: #1f4a75; --bidang2: #122f4d; --teks: #0f172a; --redup: #56637a; --garis: #94a3b8; --biru: #0b5ed7; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; color: var(--teks); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: linear-gradient(152deg, var(--bidang) 0 38%, transparent 38.05%), linear-gradient(28deg, var(--bidang2) 0 32%, transparent 32.05%), var(--latar); }
+  main { width: 100%; max-width: 420px; padding: 32px; background: #fff; border-radius: 12px; }
+  .merek { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; font-weight: 600; overflow-wrap: anywhere; }
+  .merek img { width: 44px; height: 44px; object-fit: contain; border-radius: 10px; flex: none; }
+  h1 { font-size: 1.6rem; font-weight: 600; line-height: 1.25; }
+  .ket { margin-top: 6px; color: var(--redup); font-size: .95rem; }
+  label { display: block; margin: 18px 0 6px; font-size: .9rem; font-weight: 500; }
+  input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--garis); border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+  .sandi { position: relative; }
+  .sandi input { padding-right: 96px; }
+  .sandi button { position: absolute; right: 6px; top: 6px; height: 38px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--biru); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .utama { width: 100%; min-height: 50px; margin-top: 24px; border: 0; border-radius: 8px; background: var(--latar); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .utama:hover { background: var(--bidang2); }
+  .utama:disabled { opacity: .6; cursor: wait; }
+  .tautan { display: block; margin: 16px auto 0; padding: 6px; border: 0; background: none; color: var(--biru); font: inherit; font-size: .95rem; cursor: pointer; }
+  .tautan:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  .pesan { margin-top: 18px; padding: 10px 12px; border-radius: 8px; background: #fee2e2; color: #7f1d1d; font-size: .95rem; }
+  .pesan.baik { background: #dcfce7; color: #14532d; }
+  @media (max-width: 420px) { main { padding: 26px 20px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="merek"><img id="logo" src="../icon-192.png" alt=""><span id="lembaga">EduCBT</span></div>
+
+  <form id="formMasuk">
+    <h1>Masuk pengelola</h1>
+    <p class="ket">Untuk admin, guru, dan pengawas.</p>
+    <label for="username">Username</label>
+    <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="password">Password</label>
+    <div class="sandi"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="lihat" aria-controls="password">Lihat</button></div>
+    <p class="pesan" id="pesanMasuk" role="alert" hidden></p>
+    <button class="utama">Masuk</button>
+    <button type="button" class="tautan" id="keLupa">Lupa password admin</button>
+  </form>
+
+  <form id="formLupa" hidden>
+    <h1>Buat password baru</h1>
+    <p class="ket">Siapkan kode pemulihan yang Anda simpan di Pengaturan Umum.</p>
+    <label for="lupaUser">Username admin</label>
+    <input id="lupaUser" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="lupaKode">Kode pemulihan</label>
+    <input id="lupaKode" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <label for="lupaBaru">Password baru, minimal 6 karakter</label>
+    <input id="lupaBaru" type="password" autocomplete="new-password" minlength="6" required>
+    <label for="lupaUlang">Ulangi password baru</label>
+    <input id="lupaUlang" type="password" autocomplete="new-password" required>
+    <p class="pesan" id="pesanLupa" role="alert" hidden></p>
+    <button class="utama">Simpan password baru</button>
+    <button type="button" class="tautan" id="keMasuk">Kembali ke halaman masuk</button>
+  </form>
+</main>
+
+<script>
+// Sama dengan SUPABASE_CONFIG di index.html utama
+const SUPABASE_URL = 'https://sxnqnfgjoirigjkcfjng.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Dnt__-qDiPCk4cvJV54-Pw_z1O2hAJX';
+const SESI = 'CBT_PRO_SESSION_TOKEN'; // dibaca aplikasi utama
+const $ = id => document.getElementById(id);
+
+async function api(aksi, ...args) {
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/cbt_api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY },
+      body: JSON.stringify({ p_action: aksi, p_args: args })
+    });
+    if (!r.ok) throw new Error(r.status);
+    return await r.json() || {};
+  } catch (e) {
+    return { success: false, message: 'Belum bisa terhubung. Periksa internet, lalu coba lagi.' };
+  }
+}
+
+function pesan(id, teks, baik) {
+  $(id).textContent = teks || '';
+  $(id).hidden = !teks;
+  $(id).classList.toggle('baik', !!baik);
+}
+
+function buka(lupa) {
+  $('formMasuk').hidden = lupa;
+  $('formLupa').hidden = !lupa;
+  pesan('pesanMasuk'); pesan('pesanLupa');
+  if (lupa) $('lupaUser').value = $('username').value;
+  $(lupa ? 'lupaUser' : 'username').focus();
+}
+$('keLupa').onclick = () => buka(true);
+$('keMasuk').onclick = () => { $('formLupa').reset(); buka(false); };
+$('lihat').onclick = () => {
+  const tampil = $('password').type === 'password';
+  $('password').type = tampil ? 'text' : 'password';
+  $('lihat').textContent = tampil ? 'Sembunyikan' : 'Lihat';
+};
+
+$('formMasuk').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('.utama');
+  b.disabled = true; pesan('pesanMasuk');
+  const h = await api('loginUser', { username: $('username').value.trim(), password: $('password').value.trim() });
+  if (h.success && h.session.Role === 'GURU') {
+    localStorage.setItem(SESI, h.session.token);
+    location.replace('../');
+    return;
+  }
+  if (h.success) await api('logoutUser', h.session.token); // akun siswa tidak ikut terkunci
+  pesan('pesanMasuk', h.success ? 'Akun ini milik siswa. Masuk lewat halaman utama EduCBT.' : h.message || 'Belum bisa masuk. Coba lagi.');
+  b.disabled = false;
+});
+
+$('formLupa').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('lupaBaru').value !== $('lupaUlang').value) { pesan('pesanLupa', 'Kedua password baru belum sama.'); $('lupaUlang').focus(); return; }
+  const b = e.target.querySelector('.utama'), user = $('lupaUser').value.trim();
+  b.disabled = true; pesan('pesanLupa');
+  const h = await api('resetAdminPassword', { username: user, recoveryCode: $('lupaKode').value.trim(), newPassword: $('lupaBaru').value });
+  b.disabled = false;
+  if (!h.success) { pesan('pesanLupa', h.message || 'Password belum bisa diganti. Coba lagi.'); return; }
+  e.target.reset(); $('username').value = user; buka(false);
+  pesan('pesanMasuk', 'Password baru tersimpan. Silakan masuk.', true); $('password').focus();
+});
+
+(async () => {
+  // Pengelola yang masih masuk langsung ke aplikasi
+  const token = localStorage.getItem(SESI);
+  if (token) {
+    const h = await api('validateSessionToken', token);
+    if (h.success && h.session.Role === 'GURU') { location.replace('../'); return; }
+  }
+  const s = await api('getPublicSettings');
+  if (s.SCHOOL_NAME) $('lembaga').textContent = s.SCHOOL_NAME;
+  if (s.SCHOOL_LOGO) $('logo').src = s.SCHOOL_LOGO;
+})();
+</script>
+</body>
+</html>
