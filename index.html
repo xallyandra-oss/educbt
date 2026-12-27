@@ -164,7 +164,7 @@
     .login-form-box .anbk-pill { width: 100%; min-height: 50px; font-size: 16px; font-weight: 500; }
     .login-more { margin-top: 22px; padding-top: 26px; border-top: 1px solid var(--border); text-align: center; font-size: 15px; }
     .login-more p { margin-top: 8px; }
-    .login-more .anbk-pill { margin-bottom: 8px; }
+    .login-more .anbk-pill { margin-bottom: 8px; background: #ffd23f; color: #12305e; font-weight: 600; }
     .login-link { padding: 8px 4px; border: none; background: none; color: #0b5ed7; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
     .login-link:hover { text-decoration: underline; }
     .login-link:focus-visible { outline: 3px solid var(--text-main); outline-offset: 2px; border-radius: 4px; }
@@ -1296,7 +1296,7 @@
           <button type="button" class="login-link login-qr" onclick="openQrLoginModal()">Masuk dengan kartu QR</button>
         </form>
         <div id="loginMore" class="login-more hidden">
-          <button type="button" id="loginDemoBox" class="anbk-pill ghost hidden" onclick="loginAsDemo()">Coba latihan gratis</button>
+          <button type="button" id="loginDemoBox" class="anbk-pill hidden" onclick="loginAsDemo()">Coba latihan gratis</button>
           <p id="loginClaimBox" class="hidden">Sudah membeli? <button type="button" class="login-link" onclick="toggleClaim(true)">Ambil akun</button></p>
           <p id="loginBuyBox" class="hidden">Belum punya akun? <a id="loginBuyLink" class="login-link" target="_blank" rel="noopener">Beli akun</a></p>
         </div>
